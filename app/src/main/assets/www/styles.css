@@ -1,14 +1,12 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
 body { background: #12161c; color: #eceff1; padding-bottom: 24px; }
 
-/* Car Scanner Top App Bar */
 .cs-appbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #1b222c; border-bottom: 1px solid #26303d; position: sticky; top: 0; z-index: 30; }
 .cs-appbar-left { display: flex; align-items: center; gap: 10px; }
 .cs-title { font-size: 18px; font-weight: 700; color: #ffffff; letter-spacing: 0.2px; }
 .cs-subtitle { font-size: 12px; color: #90a4ae; margin-top: 1px; }
-.cs-icon-btn { background: #26303d; color: #eceff1; border: none; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.cs-icon-btn { background: #26303d; color: #eceff1; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
-/* Dual ELM + ECU Status Strip */
 .cs-status-strip { display: flex; justify-content: space-around; background: #161c24; padding: 8px 12px; border-bottom: 1px solid #26303d; font-size: 12px; color: #b0bec5; }
 .cs-status-item { display: flex; align-items: center; gap: 6px; }
 .cs-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
@@ -16,22 +14,23 @@ body { background: #12161c; color: #eceff1; padding-bottom: 24px; }
 .cs-dot.on { background: #66bb6a; box-shadow: 0 0 6px rgba(102,187,106,0.6); }
 
 .cs-alert-banner { background: #c62828; color: #fff; padding: 10px 14px; font-size: 13px; font-weight: 600; text-align: center; }
+.cs-toast { background: #263238; color: #fff; border-bottom: 2px solid #29b6f6; padding: 10px 14px; font-size: 13px; text-align: center; }
 
-/* Screens */
 .cs-screen { display: none; padding: 12px; }
 .cs-screen.active { display: block; }
 
-/* Connect Card on Home */
-.cs-connect-card { background: #1b222c; border: 1px solid #2a3644; border-radius: 14px; padding: 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.cs-connect-title { font-size: 14px; font-weight: 700; color: #ffffff; }
-.cs-connect-sub { font-size: 12px; color: #90a4ae; margin-top: 3px; }
+.cs-connect-card { background: #1b222c; border: 1px solid #2a3644; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+.cs-connect-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.cs-connect-title { font-size: 15px; font-weight: 700; color: #ffffff; }
+.cs-connect-sub { font-size: 12px; color: #90a4ae; margin-top: 2px; }
+.cs-inline-conn { margin-top: 12px; padding-top: 12px; border-top: 1px solid #26303d; }
+
 .cs-btn-connect { background: #43a047; color: #fff; border: none; border-radius: 10px; padding: 11px 18px; font-size: 14px; font-weight: 700; box-shadow: 0 3px 10px rgba(67,160,71,0.35); cursor: pointer; white-space: nowrap; }
 .cs-btn-disconnect { background: #e53935; color: #fff; border: none; border-radius: 10px; padding: 11px 16px; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
-/* Car Scanner 2-column Tile Grid */
 .cs-tile-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
-.cs-tile { background: #1b222c; border: 1px solid #26303d; border-radius: 14px; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; transition: transform 0.08s ease, background 0.15s; }
-.cs-tile:active { transform: scale(0.97); background: #232c38; }
+.cs-tile { background: #1b222c; border: 1px solid #26303d; border-radius: 14px; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; }
+.cs-tile:active { background: #232c38; }
 .cs-tile-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
 .cs-tile-icon svg { width: 26px; height: 26px; fill: #ffffff; }
 .cs-tile-icon.blue { background: #1e88e5; }
@@ -45,7 +44,6 @@ body { background: #12161c; color: #eceff1; padding-bottom: 24px; }
 .cs-tile-label { font-size: 14px; font-weight: 700; color: #eceff1; }
 .cs-tile-hint { font-size: 11px; color: #90a4ae; margin-top: 3px; }
 
-/* Cards & Controls */
 .cs-card { background: #1b222c; border: 1px solid #26303d; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
 .cs-card-head { font-size: 15px; font-weight: 700; color: #ffffff; margin-bottom: 6px; }
 .cs-hint-text { font-size: 12px; color: #90a4ae; line-height: 1.4; }
@@ -68,13 +66,12 @@ select, input { width: 100%; background: #12161c; color: #eceff1; border: 1px so
 .cs-btn.secondary { background: #26303d; color: #eceff1; border: 1px solid #37474f; }
 .cs-btn.danger { background: #e53935; color: #fff; }
 
-/* Gauges (Car Scanner Dashboard) */
 .cs-gauge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
 .cs-gauge-card { background: #1b222c; border: 1px solid #26303d; border-radius: 12px; padding: 10px 8px 12px; text-align: center; }
 .cs-gauge-title { font-size: 10px; font-weight: 700; color: #90a4ae; letter-spacing: 0.4px; }
 .cs-arc { width: 100%; max-width: 150px; height: 82px; margin: 2px auto -16px; display: block; }
 .cs-arc-bg { fill: none; stroke: #26303d; stroke-width: 11; stroke-linecap: round; }
-.cs-arc-fill { fill: none; stroke-width: 11; stroke-linecap: round; transition: stroke-dashoffset 0.25s ease; }
+.cs-arc-fill { fill: none; stroke-width: 11; stroke-linecap: round; }
 .cs-arc-fill.blue { stroke: #2196f3; }
 .cs-arc-fill.green { stroke: #4caf50; }
 .cs-arc-fill.orange { stroke: #ff9800; }
@@ -89,7 +86,6 @@ select, input { width: 100%; background: #12161c; color: #eceff1; border: 1px so
 
 canvas { width: 100%; background: #12161c; border: 1px solid #26303d; border-radius: 8px; }
 
-/* Sensor List Rows */
 .cs-chip-row { display: flex; gap: 6px; overflow-x: auto; }
 .cs-chip { background: #26303d; color: #cfd8dc; border: none; border-radius: 16px; padding: 6px 12px; font-size: 12px; white-space: nowrap; }
 .cs-chip.active { background: #1e88e5; color: #fff; font-weight: 700; }
@@ -101,13 +97,11 @@ canvas { width: 100%; background: #12161c; border: 1px solid #26303d; border-rad
 .cs-s-sub { font-size: 11px; color: #90a4ae; margin-top: 2px; }
 .cs-s-val { font-size: 16px; font-weight: 800; color: #4fc3f7; white-space: nowrap; }
 
-/* Cylinder boxes */
 .cs-cyl-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .cs-cyl-box { background: #12161c; border: 1px solid #26303d; border-radius: 10px; padding: 10px 6px; text-align: center; }
 .cs-cyl-box span { display: block; font-size: 11px; color: #90a4ae; }
 .cs-cyl-box strong { display: block; font-size: 20px; color: #ffffff; margin-top: 4px; }
 
-/* Verdicts & DTCs */
 .cs-verdict { background: #12161c; border-left: 4px solid #1e88e5; border-radius: 8px; padding: 11px; font-size: 13px; line-height: 1.45; }
 .cs-verdict.ok { border-left-color: #43a047; background: rgba(67,160,71,0.12); }
 .cs-verdict.warn { border-left-color: #fb8c00; background: rgba(251,140,0,0.12); }

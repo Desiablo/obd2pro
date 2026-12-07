@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Car Scanner ELM OBD2</title>
+  <title>Car Scanner OBD2</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- TOP APP BAR (Car Scanner style) -->
+  <!-- TOP APP BAR -->
   <header class="cs-appbar">
     <div class="cs-appbar-left">
-      <button id="backHomeBtn" class="cs-icon-btn hidden" title="На главный экран">←</button>
+      <button id="backHomeBtn" class="cs-icon-btn hidden" type="button">←</button>
       <div>
         <div class="cs-title" id="screenTitle">Car Scanner</div>
-        <div class="cs-subtitle" id="carBadge">Профиль не выбран • Нажмите «Подключить»</div>
+        <div class="cs-subtitle" id="carBadge">Готов к подключению ELM327</div>
       </div>
     </div>
     <div class="cs-appbar-right">
-      <button id="settingsBtn" class="cs-icon-btn" title="Настройки подключения">⚙</button>
+      <button id="settingsBtn" class="cs-icon-btn" type="button" title="Настройки">⚙</button>
     </div>
   </header>
 
@@ -34,22 +34,71 @@
   </div>
 
   <div id="alertBanner" class="cs-alert-banner hidden"></div>
+  <div id="toastMsg" class="cs-toast hidden"></div>
 
-  <!-- SCREEN 0: HOME TILE GRID (CAR SCANNER MAIN MENU) -->
+  <!-- SCREEN 0: HOME TILE GRID + DIRECT CONNECTION PICKER -->
   <main id="screen-home" class="cs-screen active">
     <div class="cs-connect-card">
-      <div class="cs-connect-info">
-        <div class="cs-connect-title" id="quickProfileLabel">Демо-режим (Lada Vesta 1.8)</div>
-        <div class="cs-connect-sub" id="quickConnModeLabel">Нажмите «Подключить» или настройте адаптер</div>
+      <div class="cs-connect-header">
+        <div>
+          <div class="cs-connect-title">Подключение к адаптеру</div>
+          <div class="cs-connect-sub" id="quickConnModeLabel">Выберите тип связи и ваш сканер</div>
+        </div>
+        <div>
+          <button id="mainConnectBtn" class="cs-btn-connect" type="button">Подключить</button>
+          <button id="mainDisconnectBtn" class="cs-btn-disconnect hidden" type="button">Отключить</button>
+        </div>
       </div>
-      <div class="cs-connect-actions">
-        <button id="mainConnectBtn" class="cs-btn-connect">Подключить</button>
-        <button id="mainDisconnectBtn" class="cs-btn-disconnect hidden">Отключить</button>
+
+      <div class="cs-inline-conn">
+        <div class="cs-grid-2">
+          <div>
+            <label>Тип связи</label>
+            <select id="modeSelect">
+              <option value="bt">Bluetooth (ELM327)</option>
+              <option value="ble">Bluetooth 4.0 LE</option>
+              <option value="wifi">Wi-Fi (192.168.0.10)</option>
+              <option value="usb">USB провод (OTG)</option>
+              <option value="sim">Демо-режим (без авто)</option>
+            </select>
+          </div>
+          <div id="simProfInline">
+            <label>Профиль авто</label>
+            <select id="simProfile">
+              <option value="vesta">Lada Vesta 1.8 (М86)</option>
+              <option value="tiguan">VW Tiguan 2.0 TSI</option>
+              <option value="camry">Toyota Camry 2.5</option>
+              <option value="rio">Kia Rio / Solaris 1.6</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="deviceBox" class="mt">
+          <label>Ваш ELM327 адаптер</label>
+          <div class="cs-row">
+            <select id="deviceSelect"></select>
+            <button id="refreshDevicesBtn" class="cs-btn secondary" type="button">Найти</button>
+          </div>
+        </div>
+
+        <div id="wifiBox" class="mt hidden">
+          <label>IP-адрес и порт Wi-Fi адаптера</label>
+          <input id="wifiAddr" type="text" value="192.168.0.10:35000" />
+        </div>
+
+        <div id="usbBox" class="mt hidden">
+          <label>Скорость USB порта</label>
+          <select id="usbBaud">
+            <option value="38400">38400 (стандарт ELM327)</option>
+            <option value="115200">115200 (быстрый / vLinker)</option>
+            <option value="9600">9600</option>
+          </select>
+        </div>
       </div>
     </div>
 
     <div class="cs-tile-grid">
-      <button class="cs-tile" data-target="dashboard">
+      <button class="cs-tile" type="button" data-target="dashboard">
         <div class="cs-tile-icon blue">
           <svg viewBox="0 0 24 24"><path d="M12 4a9 9 0 0 0-9 9c0 2.6 1.1 5 2.9 6.6l1.4-1.4A7 7 0 1 1 19 13a6.9 6.9 0 0 1-2.3 5.2l1.4 1.4A9 9 0 0 0 12 4zm0 5a1 1 0 0 0-1 1v3.6l-2.3 2.3 1.4 1.4 2.9-2.9V10a1 1 0 0 0-1-1z"/></svg>
         </div>
@@ -57,7 +106,7 @@
         <div class="cs-tile-hint">Шкалы и графики</div>
       </button>
 
-      <button class="cs-tile" data-target="sensors">
+      <button class="cs-tile" type="button" data-target="sensors">
         <div class="cs-tile-icon cyan">
           <svg viewBox="0 0 24 24"><path d="M3 5h18v2H3V5zm0 6h18v2H3v-2zm0 6h12v2H3v-2zm15.5-1.5L21 18l-2.5 2.5-1.4-1.4 1.1-1.1-1.1-1.1 1.4-1.4z"/></svg>
         </div>
@@ -65,7 +114,7 @@
         <div class="cs-tile-hint">40+ PID списком</div>
       </button>
 
-      <button class="cs-tile" data-target="dtc">
+      <button class="cs-tile" type="button" data-target="dtc">
         <div class="cs-tile-icon red">
           <svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
         </div>
@@ -73,7 +122,7 @@
         <div class="cs-tile-hint">Чтение, сброс, стоп-кадр</div>
       </button>
 
-      <button class="cs-tile" data-target="misfire">
+      <button class="cs-tile" type="button" data-target="misfire">
         <div class="cs-tile-icon orange">
           <svg viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
         </div>
@@ -81,7 +130,7 @@
         <div class="cs-tile-hint">Пропуски, коррекции, ДК</div>
       </button>
 
-      <button class="cs-tile" data-target="inspect">
+      <button class="cs-tile" type="button" data-target="inspect">
         <div class="cs-tile-icon green">
           <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5l-9-4zm-2 16l-4-4 1.4-1.4L10 14.2l6.6-6.6L18 9l-8 8z"/></svg>
         </div>
@@ -89,7 +138,7 @@
         <div class="cs-tile-hint">Проверка перед покупкой</div>
       </button>
 
-      <button class="cs-tile" data-target="perf">
+      <button class="cs-tile" type="button" data-target="perf">
         <div class="cs-tile-icon purple">
           <svg viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.96 8.96 0 0 0 12 4a9 9 0 1 0 9 9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
         </div>
@@ -97,7 +146,7 @@
         <div class="cs-tile-hint">0-60, 0-100, 402м, л.с.</div>
       </button>
 
-      <button class="cs-tile" data-target="logs">
+      <button class="cs-tile" type="button" data-target="logs">
         <div class="cs-tile-icon teal">
           <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
         </div>
@@ -105,7 +154,7 @@
         <div class="cs-tile-hint">Расход, CSV, Сравнение</div>
       </button>
 
-      <button class="cs-tile" data-target="ecuinfo">
+      <button class="cs-tile" type="button" data-target="ecuinfo">
         <div class="cs-tile-icon slate">
           <svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>
         </div>
@@ -115,11 +164,11 @@
     </div>
   </main>
 
-  <!-- SCREEN 1: DASHBOARD (ANALOG/DIGITAL GAUGES) -->
+  <!-- SCREEN 1: DASHBOARD -->
   <section id="screen-dashboard" class="cs-screen">
     <div class="cs-bar-row">
       <span class="cs-hint-text">Живые приборы (обновление в реальном времени)</span>
-      <button id="dashPollBtn" class="cs-btn primary small">Старт</button>
+      <button id="dashPollBtn" class="cs-btn primary small" type="button">Старт</button>
     </div>
 
     <div class="cs-gauge-grid">
@@ -177,18 +226,18 @@
     </div>
   </section>
 
-  <!-- SCREEN 2: ALL SENSORS (CAR SCANNER LIST STYLE) -->
+  <!-- SCREEN 2: ALL SENSORS -->
   <section id="screen-sensors" class="cs-screen">
     <div class="cs-card">
       <div class="cs-row">
         <input id="sensorSearchInput" type="text" placeholder="Поиск датчика (температура, лямбда, коррекция...)" />
-        <button id="sensorsPollBtn" class="cs-btn primary small">Старт</button>
+        <button id="sensorsPollBtn" class="cs-btn primary small" type="button">Старт</button>
       </div>
       <div class="cs-chip-row mt">
-        <button class="cs-chip active" data-grp="all">Все (40+)</button>
-        <button class="cs-chip" data-grp="core">Двигатель</button>
-        <button class="cs-chip" data-grp="fuel">Топливо и смесь</button>
-        <button class="cs-chip" data-grp="air">Воздух и турбо</button>
+        <button class="cs-chip active" type="button" data-grp="all">Все (40+)</button>
+        <button class="cs-chip" type="button" data-grp="core">Двигатель</button>
+        <button class="cs-chip" type="button" data-grp="fuel">Топливо и смесь</button>
+        <button class="cs-chip" type="button" data-grp="air">Воздух и турбо</button>
       </div>
     </div>
 
@@ -205,7 +254,7 @@
         <input id="cpFormula" type="text" placeholder="Формула (A - 40)" />
         <input id="cpUnit" type="text" placeholder="Ед. изм. (°C)" />
       </div>
-      <button id="addCustomPidBtn" class="cs-btn secondary mt">Добавить датчик</button>
+      <button id="addCustomPidBtn" class="cs-btn secondary mt" type="button">Добавить датчик</button>
       <div id="customPidList" class="mt"></div>
     </div>
   </section>
@@ -216,8 +265,8 @@
       <div class="cs-card-head">Диагностика кодов неисправностей</div>
       <p class="cs-hint-text" id="dtcSummary">Нажмите «Прочитать ошибки», чтобы проверить память блока управления двигателем.</p>
       <div class="cs-row mt">
-        <button id="readDtcBtn" class="cs-btn primary">Прочитать ошибки</button>
-        <button id="clearDtcBtn" class="cs-btn danger">Сбросить Check</button>
+        <button id="readDtcBtn" class="cs-btn primary" type="button">Прочитать ошибки</button>
+        <button id="clearDtcBtn" class="cs-btn danger" type="button">Сбросить Check</button>
       </div>
       <div id="dtcList" class="mt"></div>
     </div>
@@ -225,7 +274,7 @@
     <div class="cs-card">
       <div class="cs-row between">
         <div class="cs-card-head" style="margin:0;">Стоп-кадр (условия появления ошибки)</div>
-        <button id="readFreezeBtn" class="cs-btn secondary small">Загрузить</button>
+        <button id="readFreezeBtn" class="cs-btn secondary small" type="button">Загрузить</button>
       </div>
       <p class="cs-hint-text mt">Показывает, на какой скорости, оборотах и температуре возникла неисправность.</p>
       <div id="freezeBox" class="mt"></div>
@@ -246,7 +295,7 @@
           <div class="cs-card-head" style="margin:0;">Диагностика троения и смеси</div>
           <div class="cs-hint-text">Поиск подсоса воздуха, плохих свечей, катушек и форсунок</div>
         </div>
-        <button id="misfirePollBtn" class="cs-btn primary small">Старт</button>
+        <button id="misfirePollBtn" class="cs-btn primary small" type="button">Старт</button>
       </div>
 
       <div id="mixtureVerdict" class="cs-verdict info mt">Запустите проверку — приложение само подскажет, в норме ли смесь или есть подсос воздуха.</div>
@@ -291,7 +340,7 @@
           <div class="cs-card-head" style="margin:0;">Счётчик пропусков по цилиндрам</div>
           <div class="cs-hint-text">Показывает, в каком именно цилиндре не воспламеняется смесь</div>
         </div>
-        <button id="refreshCylBtn" class="cs-btn secondary small">Проверить</button>
+        <button id="refreshCylBtn" class="cs-btn secondary small" type="button">Проверить</button>
       </div>
       <div class="cs-cyl-grid mt">
         <div class="cs-cyl-box"><span>Цилиндр 1</span><strong id="cyl1">—</strong></div>
@@ -307,10 +356,10 @@
     <div class="cs-card">
       <div class="cs-card-head">Проверка автомобиля перед покупкой</div>
       <p class="cs-hint-text">Одним нажатием проверяет, не скидывал ли продавец ошибки перед вашим приездом, и оценивает состояние двигателя.</p>
-      <button id="runInspectBtn" class="cs-btn primary mt" style="width:100%;">Запустить полную проверку</button>
+      <button id="runInspectBtn" class="cs-btn primary mt" type="button" style="width:100%;">Запустить полную проверку</button>
       <div id="inspectVerdict" class="cs-verdict hidden mt"></div>
       <div id="inspectResult" class="mt"></div>
-      <button id="saveBuyReportBtn" class="cs-btn secondary mt hidden" style="width:100%;">Сохранить отчёт осмотра в Загрузки</button>
+      <button id="saveBuyReportBtn" class="cs-btn secondary mt hidden" type="button" style="width:100%;">Сохранить отчёт осмотра в Загрузки</button>
     </div>
   </section>
 
@@ -342,8 +391,8 @@
       </div>
 
       <div class="cs-row mt">
-        <button id="accelArmBtn" class="cs-btn primary">Готов к старту</button>
-        <button id="accelResetBtn" class="cs-btn secondary">Сброс</button>
+        <button id="accelArmBtn" class="cs-btn primary" type="button">Готов к старту</button>
+        <button id="accelResetBtn" class="cs-btn secondary" type="button">Сброс</button>
       </div>
     </div>
   </section>
@@ -357,8 +406,8 @@
       <div class="cs-kv"><span>Средний расход:</span><strong id="tripAvgVal">0.0 л/100 км</strong></div>
       <div class="cs-kv"><span>Записано точек телеметрии:</span><strong id="logCountVal">0</strong></div>
       <div class="cs-row mt">
-        <button id="exportCsvBtn" class="cs-btn primary">Сохранить CSV</button>
-        <button id="shareReportBtn" class="cs-btn secondary">Поделиться</button>
+        <button id="exportCsvBtn" class="cs-btn primary" type="button">Сохранить CSV</button>
+        <button id="shareReportBtn" class="cs-btn secondary" type="button">Поделиться</button>
       </div>
     </div>
 
@@ -366,8 +415,8 @@
       <div class="cs-card-head">Сравнение «До и После ремонта»</div>
       <p class="cs-hint-text">Зафиксируйте показатели до замены свечей/датчиков или промывки, а затем после поездки.</p>
       <div class="cs-row mt">
-        <button id="snapBeforeBtn" class="cs-btn secondary">Записать «ДО»</button>
-        <button id="snapAfterBtn" class="cs-btn primary">Записать «ПОСЛЕ»</button>
+        <button id="snapBeforeBtn" class="cs-btn secondary" type="button">Записать «ДО»</button>
+        <button id="snapAfterBtn" class="cs-btn primary" type="button">Записать «ПОСЛЕ»</button>
       </div>
       <div id="compareBox" class="mt cs-hint-text">Снимки ещё не сделаны.</div>
     </div>
@@ -378,7 +427,7 @@
     <div class="cs-card">
       <div class="cs-row between">
         <div class="cs-card-head" style="margin:0;">Паспорт автомобиля и норматив</div>
-        <button id="vpicBtn" class="cs-btn secondary small">Уточнить по VIN</button>
+        <button id="vpicBtn" class="cs-btn secondary small" type="button">Уточнить по VIN</button>
       </div>
       <div class="cs-kv mt"><span>VIN код:</span><strong id="vinVal">—</strong></div>
       <div class="cs-kv"><span>Проверка VIN:</span><strong id="vinCheckVal">—</strong></div>
@@ -397,63 +446,20 @@
     </div>
   </section>
 
-  <!-- SCREEN 9: SETTINGS (CAR SCANNER CONNECTION & ALERTS SETTINGS) -->
+  <!-- SCREEN 9: SETTINGS -->
   <section id="screen-settings" class="cs-screen">
     <div class="cs-card">
-      <div class="cs-card-head">1. Профиль автомобиля (для точных подсказок)</div>
-      <select id="simProfile">
-        <option value="vesta">Lada Vesta / SW Cross 1.8 (ЭБУ М86)</option>
-        <option value="tiguan">Volkswagen Tiguan 2.0 TSI (MED17)</option>
-        <option value="camry">Toyota Camry 2.5 (DENSO)</option>
-        <option value="rio">Kia Rio / Hyundai Solaris 1.6</option>
-      </select>
-    </div>
-
-    <div class="cs-card">
-      <div class="cs-card-head">2. Тип подключения к ELM327</div>
-      <select id="modeSelect">
-        <option value="sim">Демо-режим (проверка без машины)</option>
-        <option value="bt">Bluetooth (обычный ELM327 v1.5)</option>
-        <option value="ble">Bluetooth 4.0 / 5.0 LE (iCar Pro / Viecar)</option>
-        <option value="wifi">Wi-Fi адаптер (192.168.0.10:35000)</option>
-        <option value="usb">USB провод (через OTG переходник)</option>
-      </select>
-
-      <div id="deviceBox" class="mt hidden">
-        <label>Выберите ваш адаптер из списка</label>
-        <div class="cs-row">
-          <select id="deviceSelect"></select>
-          <button id="refreshDevicesBtn" class="cs-btn secondary">Найти</button>
-        </div>
-      </div>
-
-      <div id="wifiBox" class="mt hidden">
-        <label>IP-адрес и порт Wi-Fi адаптера</label>
-        <input id="wifiAddr" type="text" value="192.168.0.10:35000" />
-      </div>
-
-      <div id="usbBox" class="mt hidden">
-        <label>Скорость порта USB</label>
-        <select id="usbBaud">
-          <option value="38400">38400 (стандарт ELM327)</option>
-          <option value="115200">115200 (быстрый / vLinker / ELS27)</option>
-          <option value="9600">9600</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="cs-card">
       <div class="cs-row between">
-        <div class="cs-card-head" style="margin:0;">3. Звуковые предупреждения</div>
-        <label class="cs-switch"><input type="checkbox" id="alertSoundToggle" checked /> Включить звук</label>
+        <div class="cs-card-head" style="margin:0;">Звуковые предупреждения</div>
+        <label class="cs-switch"><input type="checkbox" id="alertSoundToggle" checked /> Звук</label>
       </div>
       <div class="cs-grid-2 mt">
         <div>
-          <label>Тревога при перегреве ОЖ (°C)</label>
+          <label>Перегрев ОЖ (°C)</label>
           <input id="thrCoolant" type="number" value="103" />
         </div>
         <div>
-          <label>Тревога при низком заряде (В)</label>
+          <label>Низкий заряд (В)</label>
           <input id="thrVolt" type="number" step="0.1" value="13.2" />
         </div>
         <div>
@@ -469,7 +475,7 @@
 
     <div class="cs-card">
       <div class="cs-row between">
-        <div class="cs-card-head" style="margin:0;">4. Протокол и диагностика адаптера</div>
+        <div class="cs-card-head" style="margin:0;">Протокол и проверка ELM327</div>
         <span id="pingBadge" class="cs-hint-text">Отклик: —</span>
       </div>
       <div class="cs-row mt">
@@ -480,11 +486,11 @@
           <option value="3">ISO 9141-2 (старые иномарки / ВАЗ)</option>
           <option value="5">ISO 14230-4 KWP Fast Init</option>
         </select>
-        <button id="applyProtoBtn" class="cs-btn secondary">Выбрать</button>
+        <button id="applyProtoBtn" class="cs-btn secondary" type="button">Выбрать</button>
       </div>
       <div class="cs-row mt">
-        <button id="reinitElmBtn" class="cs-btn secondary">Перезапустить ELM</button>
-        <button id="pingElmBtn" class="cs-btn secondary">Тест скорости</button>
+        <button id="reinitElmBtn" class="cs-btn secondary" type="button">Перезапустить ELM</button>
+        <button id="pingElmBtn" class="cs-btn secondary" type="button">Тест скорости</button>
       </div>
     </div>
 
@@ -492,7 +498,7 @@
       <div class="cs-card-head">Терминал ручных команд (AT / OBD)</div>
       <div class="cs-row">
         <input id="atInput" type="text" placeholder="ATI, ATRV, 0100, 0902..." />
-        <button id="atSendBtn" class="cs-btn secondary">Отправить</button>
+        <button id="atSendBtn" class="cs-btn secondary" type="button">Отправить</button>
       </div>
       <pre id="consoleLog" class="cs-console">Готово к работе.</pre>
     </div>

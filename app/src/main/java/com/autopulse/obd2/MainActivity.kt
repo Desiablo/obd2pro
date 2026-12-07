@@ -42,9 +42,10 @@ class MainActivity : AppCompatActivity() {
             domStorageEnabled = true
             allowFileAccess = false
             allowContentAccess = false
-            cacheMode = WebSettings.LOAD_DEFAULT
+            cacheMode = WebSettings.LOAD_NO_CACHE
         }
 
+        webView.clearCache(true)
         webView.addJavascriptInterface(bridge, "AndroidObd")
         webView.webChromeClient = WebChromeClient()
         webView.webViewClient = object : WebViewClient() {
