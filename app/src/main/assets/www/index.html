@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AutoPulse OBD2 Ultimate</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>AutoPulse OBD2 <span class="pro-tag">ULTIMATE</span></h1>
+      <div id="carBadge" class="sub">Авто не определено • Подключите ELM327 или Демо</div>
+    </div>
+    <span id="connPill" class="pill off">Отключено</span>
+  </header>
+
+  <div id="alertBanner" class="alert-banner hidden"></div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="connect">Авто и Связь</button>
+    <button class="tab" data-tab="misfire">Троение / Смесь</button>
+    <button class="tab" data-tab="live">Live 40+ PID</button>
+    <button class="tab" data-tab="dtc">Ошибки / Freeze</button>
+    <button class="tab" data-tab="inspect">Покупка / Сравнение</button>
+    <button class="tab" data-tab="perf">Динамика / Логи</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: CONNECT, SMART ELM & VEHICLE PROFILE -->
+    <section id="tab-connect" class="panel active">
+      <div class="card">
+        <h2>Подключение к адаптеру ELM327</h2>
+        <select id="modeSelect">
+          <option value="sim">Демо-симулятор ЭБУ (без машины)</option>
+          <option value="bt">Bluetooth Classic (ELM327 v1.5 / v2.1)</option>
+          <option value="ble">Bluetooth LE 4.0 / 5.0 (iCar Pro / Viecar)</option>
+          <option value="wifi">Wi-Fi ELM327 (192.168.0.10:35000)</option>
+          <option value="usb">USB OTG кабель (FTDI / CH340 / CP210x)</option>
+        </select>
+
+        <div id="simBox" class="field">
+          <label>Профиль автомобиля для симуляции</label>
+          <select id="simProfile">
+            <option value="vesta">Lada Vesta SW Cross 1.8 (М86)</option>
+            <option value="tiguan">VW Tiguan 2.0 TSI (BOSCH MED17)</option>
+            <option value="camry">Toyota Camry 2.5 (DENSO)</option>
+            <option value="rio">Kia Rio 1.6 (MEG17.9.12)</option>
+          </select>
+        </div>
+
+        <div id="deviceBox" class="field hidden">
+          <label>Устройство</label>
+          <div class="row">
+            <select id="deviceSelect"></select>
+            <button id="refreshDevicesBtn" class="btn secondary">Обновить</button>
+          </div>
+        </div>
+
+        <div id="wifiBox" class="field hidden">
+          <label>IP адрес и порт сканера</label>
+          <input id="wifiAddr" type="text" value="192.168.0.10:35000" />
+        </div>
+
+        <div id="usbBox" class="field hidden">
+          <label>Скорость порта (Baud rate)</label>
+          <select id="usbBaud">
+            <option value="38400">38400 (стандарт ELM327)</option>
+            <option value="115200">115200 (быстрый / vLinker / ELS27)</option>
+            <option value="9600">9600</option>
+          </select>
+        </div>
+
+        <div class="row mt">
+          <button id="connectBtn" class="btn primary">Подключиться и определить</button>
+          <button id="disconnectBtn" class="btn danger hidden">Отключить</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row between">
+          <h2>Умное управление ELM327</h2>
+          <span id="pingBadge" class="sub">Задержка: —</span>
+        </div>
+        <div class="row mt">
+          <select id="protocolSelect">
+            <option value="0">ATSP0 — Автовыбор протокола</option>
+            <option value="6">ATSP6 — ISO 15765-4 CAN (11 bit, 500 kbaud)</option>
+            <option value="7">ATSP7 — ISO 15765-4 CAN (29 bit, 500 kbaud)</option>
+            <option value="8">ATSP8 — ISO 15765-4 CAN (11 bit, 250 kbaud)</option>
+            <option value="3">ATSP3 — ISO 9141-2 (старые авто / ВАЗ)</option>
+            <option value="4">ATSP4 — ISO 14230-4 KWP (5 baud init)</option>
+            <option value="5">ATSP5 — ISO 14230-4 KWP (fast init)</option>
+          </select>
+          <button id="applyProtoBtn" class="btn secondary">Применить</button>
+        </div>
+        <div class="row mt">
+          <button id="reinitElmBtn" class="btn secondary">Переинициализировать ELM</button>
+          <button id="pingElmBtn" class="btn secondary">Тест скорости</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row between">
+          <h2>Паспорт автомобиля и профиль мотора</h2>
+          <button id="vpicBtn" class="btn secondary small">vPIC онлайн</button>
+        </div>
+        <div class="kv"><span>VIN код:</span><strong id="vinVal">—</strong></div>
+        <div class="kv"><span>Контрольная цифра ISO 3779:</span><strong id="vinCheckVal">—</strong></div>
+        <div class="kv"><span>Марка / Завод:</span><strong id="makeVal">—</strong></div>
+        <div class="kv"><span>Модель / Двигатель (база):</span><strong id="modelVal">—</strong></div>
+        <div class="kv"><span>Эталон ХХ (Обороты / MAP / LTFT):</span><strong id="refNormVal">—</strong></div>
+        <div class="kv"><span>Типичные слабые места:</span><strong id="weakSpotsVal">—</strong></div>
+        <div class="kv"><span>Протокол / Напряжение АКБ:</span><strong id="protoVal">—</strong></div>
+        <div class="kv"><span>Калибровка (0904) / CVN (0906):</span><strong id="calidVal">—</strong></div>
+        <div class="kv"><span>Найденные блоки ЭБУ:</span><strong id="ecuVal">—</strong></div>
+      </div>
+
+      <div class="card">
+        <h2>Сохранённый гараж</h2>
+        <div id="garageList" class="sub">Автомобили сохраняются автоматически после сканирования.</div>
+      </div>
+
+      <div class="card">
+        <h2>Прямой AT / Hex терминал</h2>
+        <div class="row">
+          <input id="atInput" type="text" placeholder="ATI, ATDP, 0100, 0902, 22F190..." />
+          <button id="atSendBtn" class="btn secondary">Отправить</button>
+        </div>
+        <pre id="consoleLog" class="console">Готово к подключению...</pre>
+      </div>
+    </section>
+
+    <!-- TAB 2: MISFIRE & FUEL TRIM MONITOR + ALERTS -->
+    <section id="tab-misfire" class="panel">
+      <div class="card">
+        <div class="row between">
+          <h2>Монитор троения, зажигания и смеси</h2>
+          <button id="misfirePollBtn" class="btn primary small">Старт</button>
+        </div>
+        <p class="sub">Все ключевые параметры для поиска пропусков зажигания, подсоса воздуха и проблем с датчиками кислорода на одном экране.</p>
+
+        <div class="grid mt">
+          <div class="metric" id="mfCardRpm"><span>Обороты ХХ (RPM)</span><strong id="mfRpm">—</strong><small id="mfRpmNorm">норма: 680–850</small></div>
+          <div class="metric" id="mfCardVolt"><span>Напряжение бортсети</span><strong id="mfVolt">—</strong><small>норма: 13.6–14.6 В</small></div>
+          <div class="metric" id="mfCardStft"><span>Кратк. коррекция (STFT)</span><strong id="mfStft">—</strong><small>норма: -8% .. +8%</small></div>
+          <div class="metric" id="mfCardLtft"><span>Долг. коррекция (LTFT)</span><strong id="mfLtft">—</strong><small>норма: -8% .. +8%</small></div>
+          <div class="metric" id="mfCardMap"><span>Разрежение впуска (MAP)</span><strong id="mfMap">—</strong><small>норма ХХ: 28–38 кПа</small></div>
+          <div class="metric" id="mfCardMaf"><span>Расход воздуха (MAF)</span><strong id="mfMaf">—</strong><small>г/с</small></div>
+          <div class="metric" id="mfCardO2B1"><span>Лямбда до кат. (B1S1)</span><strong id="mfO2B1">—</strong><small>0.1–0.9 В / λ</small></div>
+          <div class="metric" id="mfCardO2B2"><span>Лямбда после кат. (B1S2)</span><strong id="mfO2B2">—</strong><small>опорное ~0.6–0.8 В</small></div>
+        </div>
+
+        <div id="mixtureVerdict" class="verdict-box mt">Запустите опрос для автоматического анализа смеси и пропусков.</div>
+
+        <div class="row between mt">
+          <h2>Счётчики пропусков по цилиндрам (Mode 06)</h2>
+          <button id="refreshCylBtn" class="btn secondary small">Обновить цилиндры</button>
+        </div>
+        <div class="grid mt" id="cylGrid">
+          <div class="metric"><span>Цилиндр 1</span><strong id="cyl1">—</strong><small>пропусков</small></div>
+          <div class="metric"><span>Цилиндр 2</span><strong id="cyl2">—</strong><small>пропусков</small></div>
+          <div class="metric"><span>Цилиндр 3</span><strong id="cyl3">—</strong><small>пропусков</small></div>
+          <div class="metric"><span>Цилиндр 4</span><strong id="cyl4">—</strong><small>пропусков</small></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row between">
+          <h2>Тревожные уведомления (Алерты)</h2>
+          <label class="switch-row"><input type="checkbox" id="alertSoundToggle" checked /> Звук тревоги</label>
+        </div>
+        <div class="grid mt">
+          <div>
+            <label>Макс. температура ОЖ (°C)</label>
+            <input id="thrCoolant" type="number" value="103" />
+          </div>
+          <div>
+            <label>Мин. напряжение АКБ (В)</label>
+            <input id="thrVolt" type="number" step="0.1" value="13.2" />
+          </div>
+          <div>
+            <label>Порог коррекций смеси (±%)</label>
+            <input id="thrTrim" type="number" value="14" />
+          </div>
+          <div>
+            <label>Макс. обороты отсечки</label>
+            <input id="thrRpm" type="number" value="6200" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LIVE 40+ PID & CUSTOM PID -->
+    <section id="tab-live" class="panel">
+      <div class="card">
+        <div class="row between">
+          <h2>Live-телеметрия и расчёты</h2>
+          <div class="row">
+            <select id="pidGroupSelect" style="width:auto;padding:6px 8px;font-size:12px;">
+              <option value="core">Основные + Расчётные</option>
+              <option value="fuel">Топливо / Смесь / Лямбда</option>
+              <option value="air">Воздух / Турбо / Датчики</option>
+              <option value="all">Все доступные PID (40+)</option>
+            </select>
+            <button id="pollToggleBtn" class="btn primary small">Старт</button>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="metric accent"><span>Наддув (Boost)</span><strong id="cBoost">0.00</strong><small>бар (изб.)</small></div>
+          <div class="metric accent"><span>Состав смеси (AFR)</span><strong id="cAfr">14.7</strong><small>:1 (бензин)</small></div>
+          <div class="metric accent"><span>Мгновенный расход</span><strong id="cFuelH">0.0</strong><small>л/час</small></div>
+          <div class="metric accent"><span>Расход на 100 км</span><strong id="cFuel100">—</strong><small>л/100 км</small></div>
+        </div>
+
+        <canvas id="rpmChart" height="120"></canvas>
+        <div class="grid mt" id="liveGrid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Пользовательские PID (Mode 21 / 22)</h2>
+        <p class="sub">Формулы на байтах A, B, C, D (например, температура масла АКПП или давление в рампе).</p>
+        <div class="grid mt">
+          <input id="cpName" type="text" placeholder="Название (Темп. АКПП)" />
+          <input id="cpCmd" type="text" placeholder="Команда (221E1C)" />
+          <input id="cpFormula" type="text" placeholder="Формула (A - 40)" />
+          <input id="cpUnit" type="text" placeholder="Ед. изм. (°C)" />
+        </div>
+        <button id="addCustomPidBtn" class="btn secondary mt">Добавить PID</button>
+        <div id="customPidList" class="mt"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DTC & FREEZE FRAME -->
+    <section id="tab-dtc" class="panel">
+      <div class="card">
+        <div class="row between">
+          <h2>Ошибки ЭБУ (03 / 07 / 0A)</h2>
+          <div class="row">
+            <button id="readDtcBtn" class="btn primary small">Считать все</button>
+            <button id="clearDtcBtn" class="btn danger small">Сброс (04)</button>
+          </div>
+        </div>
+        <div id="dtcSummary" class="sub mt">Нажмите «Считать все» для опроса сохранённых (03), ожидаемых (07) и нестираемых (0A) кодов.</div>
+        <div id="dtcList" class="list mt"></div>
+      </div>
+
+      <div class="card">
+        <div class="row between">
+          <h2>Стоп-кадр (Freeze Frame Mode 02)</h2>
+          <button id="readFreezeBtn" class="btn secondary small">Считать кадр</button>
+        </div>
+        <div id="freezeBox" class="mt sub">Данные стоп-кадра ещё не запрошены.</div>
+      </div>
+
+      <div class="card">
+        <h2>Справочник кодов ошибок</h2>
+        <input id="dtcSearchInput" type="text" placeholder="Поиск по коду или слову (P0420, пропуск, бедная)..." />
+        <div id="dtcDictList" class="mt"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PRE-PURCHASE CHECKLIST & SNAPSHOT COMPARE -->
+    <section id="tab-inspect" class="panel">
+      <div class="card">
+        <div class="row between">
+          <h2>Чек-лист осмотра перед покупкой</h2>
+          <button id="runInspectBtn" class="btn primary small">Проверить авто</button>
+        </div>
+        <p class="sub">Ищет признаки скрутки и предпродажного сброса ошибок, оценивает смесь, мониторы экологии и выносит итоговый вердикт.</p>
+        <div id="inspectVerdict" class="verdict-box mt hidden"></div>
+        <div id="inspectResult" class="mt"></div>
+        <button id="saveBuyReportBtn" class="btn secondary mt hidden">Сохранить отчёт осмотра в файл</button>
+      </div>
+
+      <div class="card">
+        <h2>Сравнение сессий «До / После»</h2>
+        <p class="sub">Сделайте снимок параметров до ремонта или сброса ошибок, а затем после поездки — приложение покажет разницу.</p>
+        <div class="row mt">
+          <button id="snapBeforeBtn" class="btn secondary">Снимок «ДО»</button>
+          <button id="snapAfterBtn" class="btn primary">Снимок «ПОСЛЕ»</button>
+        </div>
+        <div id="compareBox" class="mt sub">Сделайте оба снимка для сравнения коррекций, ошибок и параметров.</div>
+      </div>
+    </section>
+
+    <!-- TAB 6: PERFORMANCE, TRIP & CSV -->
+    <section id="tab-perf" class="panel">
+      <div class="card">
+        <h2>Замер динамики и расчёт мощности</h2>
+        <div class="row">
+          <div style="flex:1;">
+            <label>Масса авто с водителем (кг)</label>
+            <input id="carMassInput" type="number" value="1380" />
+          </div>
+          <div style="flex:1;">
+            <label>Режим замера</label>
+            <select id="dragTargetSelect">
+              <option value="100">0 – 100 км/ч + 402 м</option>
+              <option value="60">0 – 60 км/ч</option>
+              <option value="60_100">60 – 100 км/ч (эластичность)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="accel-box">
+          <div id="accelSpeed" class="big-num">0 км/ч</div>
+          <div id="accelTimer" class="timer-num">0.00 с</div>
+          <div id="accelSplits" class="sub">0–60: — • 0–100: — • 60–100: — • 402м: —</div>
+          <div id="accelPower" class="sub mt">Расчётная мощность: — л.с.</div>
+          <div id="accelStatus" class="sub mt">Ожидание запуска</div>
+        </div>
+
+        <div class="row mt">
+          <button id="accelArmBtn" class="btn primary">Старт замера</button>
+          <button id="accelResetBtn" class="btn secondary">Сброс</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Борткомпьютер и экспорт отчётов</h2>
+        <div class="kv"><span>Пройдено за поездку:</span><strong id="tripDistVal">0.00 км</strong></div>
+        <div class="kv"><span>Израсходовано топлива:</span><strong id="tripFuelVal">0.00 л</strong></div>
+        <div class="kv"><span>Средний расход:</span><strong id="tripAvgVal">0.0 л/100 км</strong></div>
+        <div class="kv"><span>Записано точек в лог:</span><strong id="logCountVal">0</strong></div>
+        <div class="row mt">
+          <button id="exportCsvBtn" class="btn primary">Сохранить CSV лог</button>
+          <button id="shareReportBtn" class="btn secondary">Поделиться отчётом</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
