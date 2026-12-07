@@ -94,7 +94,6 @@ class UsbSerialTransport(
         val inp = epIn ?: return
         val buf = ByteArray(64)
         while (conn.bulkTransfer(inp, buf, buf.size, 15) > 0) {
-            // drain stale bytes
         }
     }
 

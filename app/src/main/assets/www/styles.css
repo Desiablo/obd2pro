@@ -1,62 +1,134 @@
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-body { background: #0b0f17; color: #f1f5f9; padding-bottom: 28px; }
-.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #111827; border-bottom: 1px solid #1e293b; position: sticky; top: 0; z-index: 20; }
-h1 { font-size: 16px; font-weight: 700; color: #38bdf8; display: flex; align-items: center; gap: 6px; }
-.pro-tag { background: linear-gradient(135deg, #0284c7, #16a34a); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 5px; letter-spacing: 0.5px; }
-h2 { font-size: 15px; font-weight: 600; margin-bottom: 8px; color: #e2e8f0; }
-.sub { font-size: 12px; color: #94a3b8; line-height: 1.4; }
-.pill { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-.pill.off { background: #1e293b; color: #94a3b8; }
-.pill.on { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); }
-.alert-banner { background: #991b1b; color: #fef2f2; padding: 10px 14px; font-size: 13px; font-weight: 600; border-bottom: 1px solid #ef4444; }
-.tabs { display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto; background: #0f172a; border-bottom: 1px solid #1e293b; }
-.tab { background: #1e293b; color: #cbd5e1; border: none; padding: 8px 11px; border-radius: 8px; font-size: 12px; white-space: nowrap; }
-.tab.active { background: #0284c7; color: #fff; font-weight: 600; }
-main { padding: 12px; }
-.panel { display: none; }
-.panel.active { display: block; }
-.card { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-.field { margin-top: 10px; }
-label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
-.switch-row { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #e2e8f0; margin: 0; }
-.switch-row input { width: auto; }
-select, input { width: 100%; background: #0b0f17; color: #f8fafc; border: 1px solid #334155; border-radius: 8px; padding: 9px 10px; font-size: 13px; }
-.row { display: flex; gap: 8px; align-items: center; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+body { background: #12161c; color: #eceff1; padding-bottom: 24px; }
+
+/* Car Scanner Top App Bar */
+.cs-appbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #1b222c; border-bottom: 1px solid #26303d; position: sticky; top: 0; z-index: 30; }
+.cs-appbar-left { display: flex; align-items: center; gap: 10px; }
+.cs-title { font-size: 18px; font-weight: 700; color: #ffffff; letter-spacing: 0.2px; }
+.cs-subtitle { font-size: 12px; color: #90a4ae; margin-top: 1px; }
+.cs-icon-btn { background: #26303d; color: #eceff1; border: none; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+/* Dual ELM + ECU Status Strip */
+.cs-status-strip { display: flex; justify-content: space-around; background: #161c24; padding: 8px 12px; border-bottom: 1px solid #26303d; font-size: 12px; color: #b0bec5; }
+.cs-status-item { display: flex; align-items: center; gap: 6px; }
+.cs-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.cs-dot.off { background: #ef5350; box-shadow: 0 0 6px rgba(239,83,80,0.5); }
+.cs-dot.on { background: #66bb6a; box-shadow: 0 0 6px rgba(102,187,106,0.6); }
+
+.cs-alert-banner { background: #c62828; color: #fff; padding: 10px 14px; font-size: 13px; font-weight: 600; text-align: center; }
+
+/* Screens */
+.cs-screen { display: none; padding: 12px; }
+.cs-screen.active { display: block; }
+
+/* Connect Card on Home */
+.cs-connect-card { background: #1b222c; border: 1px solid #2a3644; border-radius: 14px; padding: 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.cs-connect-title { font-size: 14px; font-weight: 700; color: #ffffff; }
+.cs-connect-sub { font-size: 12px; color: #90a4ae; margin-top: 3px; }
+.cs-btn-connect { background: #43a047; color: #fff; border: none; border-radius: 10px; padding: 11px 18px; font-size: 14px; font-weight: 700; box-shadow: 0 3px 10px rgba(67,160,71,0.35); cursor: pointer; white-space: nowrap; }
+.cs-btn-disconnect { background: #e53935; color: #fff; border: none; border-radius: 10px; padding: 11px 16px; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+
+/* Car Scanner 2-column Tile Grid */
+.cs-tile-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
+.cs-tile { background: #1b222c; border: 1px solid #26303d; border-radius: 14px; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; transition: transform 0.08s ease, background 0.15s; }
+.cs-tile:active { transform: scale(0.97); background: #232c38; }
+.cs-tile-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+.cs-tile-icon svg { width: 26px; height: 26px; fill: #ffffff; }
+.cs-tile-icon.blue { background: #1e88e5; }
+.cs-tile-icon.cyan { background: #00acc1; }
+.cs-tile-icon.red { background: #e53935; }
+.cs-tile-icon.orange { background: #fb8c00; }
+.cs-tile-icon.green { background: #43a047; }
+.cs-tile-icon.purple { background: #8e24aa; }
+.cs-tile-icon.teal { background: #00897b; }
+.cs-tile-icon.slate { background: #546e7a; }
+.cs-tile-label { font-size: 14px; font-weight: 700; color: #eceff1; }
+.cs-tile-hint { font-size: 11px; color: #90a4ae; margin-top: 3px; }
+
+/* Cards & Controls */
+.cs-card { background: #1b222c; border: 1px solid #26303d; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+.cs-card-head { font-size: 15px; font-weight: 700; color: #ffffff; margin-bottom: 6px; }
+.cs-hint-text { font-size: 12px; color: #90a4ae; line-height: 1.4; }
+.cs-accent-text { font-size: 13px; font-weight: 700; color: #4fc3f7; }
+.cs-bar-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.cs-row { display: flex; gap: 8px; align-items: center; }
 .between { justify-content: space-between; }
 .mt { margin-top: 10px; }
 .hidden { display: none !important; }
-.btn { border: none; border-radius: 8px; padding: 9px 13px; font-size: 13px; font-weight: 600; cursor: pointer; }
-.btn.small { padding: 6px 10px; font-size: 12px; }
-.btn.primary { background: #0284c7; color: #fff; }
-.btn.secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
-.btn.danger { background: #dc2626; color: #fff; }
-.kv { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid #1e293b; font-size: 12px; }
-.kv:last-child { border-bottom: none; }
-.kv span { color: #94a3b8; }
-.kv strong { text-align: right; color: #f1f5f9; max-width: 62%; }
-.console { margin-top: 10px; background: #06090f; border: 1px solid #1e293b; border-radius: 8px; padding: 10px; font-size: 11px; color: #38bdf8; max-height: 140px; overflow-y: auto; white-space: pre-wrap; }
-.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.metric { background: #0b0f17; border: 1px solid #1e293b; border-radius: 10px; padding: 9px; }
-.metric.accent { border-color: #0369a1; background: #0c1929; }
-.metric.warn { border-color: #f59e0b; background: #1f1608; }
-.metric.bad { border-color: #ef4444; background: #230c0c; }
-.metric span { display: block; font-size: 11px; color: #94a3b8; }
-.metric strong { display: block; font-size: 19px; color: #f8fafc; margin: 2px 0; }
-.metric small { font-size: 11px; color: #38bdf8; }
-.verdict-box { background: #0b0f17; border: 1px solid #334155; border-radius: 10px; padding: 11px; font-size: 13px; line-height: 1.45; }
-.verdict-box.ok { border-color: #22c55e; background: rgba(34,197,94,0.1); }
-.verdict-box.warn { border-color: #f59e0b; background: rgba(245,158,11,0.12); }
-.verdict-box.bad { border-color: #ef4444; background: rgba(239,68,68,0.12); }
-canvas { width: 100%; margin-top: 10px; background: #0b0f17; border: 1px solid #1e293b; border-radius: 8px; }
-.dtc-item { background: #0b0f17; border-left: 3px solid #ef4444; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
-.dtc-item.pending { border-left-color: #f59e0b; }
-.dtc-item.permanent { border-left-color: #a855f7; }
-.dtc-code { font-weight: 700; font-size: 13px; color: #fca5a5; }
-.dtc-desc { font-size: 12px; color: #e2e8f0; margin-top: 3px; }
-.badge-ok { color: #4ade80; font-weight: 600; }
-.badge-warn { color: #fbbf24; font-weight: 600; }
-.badge-bad { color: #f87171; font-weight: 600; }
-.accel-box { text-align: center; padding: 14px; background: #0b0f17; border-radius: 10px; margin-top: 10px; border: 1px solid #1e293b; }
-.big-num { font-size: 26px; font-weight: 700; color: #38bdf8; }
-.timer-num { font-size: 32px; font-weight: 800; color: #22c55e; margin: 4px 0; }
-.garage-item { background: #0b0f17; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; margin-top: 6px; font-size: 12px; }
+.cs-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+label { display: block; font-size: 12px; color: #90a4ae; margin-bottom: 4px; }
+.cs-switch { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #eceff1; margin: 0; }
+.cs-switch input { width: auto; }
+select, input { width: 100%; background: #12161c; color: #eceff1; border: 1px solid #334152; border-radius: 8px; padding: 10px; font-size: 13px; }
+
+.cs-btn { border: none; border-radius: 8px; padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.cs-btn.small { padding: 7px 12px; font-size: 12px; }
+.cs-btn.primary { background: #1e88e5; color: #fff; }
+.cs-btn.secondary { background: #26303d; color: #eceff1; border: 1px solid #37474f; }
+.cs-btn.danger { background: #e53935; color: #fff; }
+
+/* Gauges (Car Scanner Dashboard) */
+.cs-gauge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
+.cs-gauge-card { background: #1b222c; border: 1px solid #26303d; border-radius: 12px; padding: 10px 8px 12px; text-align: center; }
+.cs-gauge-title { font-size: 10px; font-weight: 700; color: #90a4ae; letter-spacing: 0.4px; }
+.cs-arc { width: 100%; max-width: 150px; height: 82px; margin: 2px auto -16px; display: block; }
+.cs-arc-bg { fill: none; stroke: #26303d; stroke-width: 11; stroke-linecap: round; }
+.cs-arc-fill { fill: none; stroke-width: 11; stroke-linecap: round; transition: stroke-dashoffset 0.25s ease; }
+.cs-arc-fill.blue { stroke: #2196f3; }
+.cs-arc-fill.green { stroke: #4caf50; }
+.cs-arc-fill.orange { stroke: #ff9800; }
+.cs-arc-fill.cyan { stroke: #00bcd4; }
+.cs-gauge-val { font-size: 24px; font-weight: 800; color: #ffffff; }
+.cs-gauge-unit { font-size: 11px; color: #90a4ae; }
+
+.cs-mini-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.cs-mini-box { background: #1b222c; border: 1px solid #26303d; border-radius: 10px; padding: 8px 4px; text-align: center; }
+.cs-mini-box span { display: block; font-size: 10px; color: #90a4ae; }
+.cs-mini-box strong { display: block; font-size: 13px; color: #4fc3f7; margin-top: 2px; }
+
+canvas { width: 100%; background: #12161c; border: 1px solid #26303d; border-radius: 8px; }
+
+/* Sensor List Rows */
+.cs-chip-row { display: flex; gap: 6px; overflow-x: auto; }
+.cs-chip { background: #26303d; color: #cfd8dc; border: none; border-radius: 16px; padding: 6px 12px; font-size: 12px; white-space: nowrap; }
+.cs-chip.active { background: #1e88e5; color: #fff; font-weight: 700; }
+.cs-sensor-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid #26303d; }
+.cs-sensor-row:last-child { border-bottom: none; }
+.cs-sensor-row.warn { background: rgba(255,152,0,0.12); border-radius: 8px; padding: 10px 8px; }
+.cs-sensor-row.bad { background: rgba(229,57,53,0.15); border-radius: 8px; padding: 10px 8px; }
+.cs-s-name { font-size: 13px; font-weight: 600; color: #eceff1; }
+.cs-s-sub { font-size: 11px; color: #90a4ae; margin-top: 2px; }
+.cs-s-val { font-size: 16px; font-weight: 800; color: #4fc3f7; white-space: nowrap; }
+
+/* Cylinder boxes */
+.cs-cyl-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.cs-cyl-box { background: #12161c; border: 1px solid #26303d; border-radius: 10px; padding: 10px 6px; text-align: center; }
+.cs-cyl-box span { display: block; font-size: 11px; color: #90a4ae; }
+.cs-cyl-box strong { display: block; font-size: 20px; color: #ffffff; margin-top: 4px; }
+
+/* Verdicts & DTCs */
+.cs-verdict { background: #12161c; border-left: 4px solid #1e88e5; border-radius: 8px; padding: 11px; font-size: 13px; line-height: 1.45; }
+.cs-verdict.ok { border-left-color: #43a047; background: rgba(67,160,71,0.12); }
+.cs-verdict.warn { border-left-color: #fb8c00; background: rgba(251,140,0,0.12); }
+.cs-verdict.bad { border-left-color: #e53935; background: rgba(229,57,53,0.15); }
+
+.dtc-item { background: #12161c; border-left: 4px solid #e53935; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+.dtc-item.pending { border-left-color: #fb8c00; }
+.dtc-item.permanent { border-left-color: #8e24aa; }
+.dtc-code { font-weight: 700; font-size: 14px; color: #ff8a80; }
+.dtc-desc { font-size: 12px; color: #eceff1; margin-top: 3px; line-height: 1.35; }
+
+.cs-kv { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #26303d; font-size: 12px; }
+.cs-kv:last-child { border-bottom: none; }
+.cs-kv span { color: #90a4ae; }
+.cs-kv strong { text-align: right; color: #eceff1; max-width: 60%; }
+.badge-ok { color: #66bb6a; font-weight: 700; }
+.badge-warn { color: #ffa726; font-weight: 700; }
+.badge-bad { color: #ef5350; font-weight: 700; }
+
+.cs-accel-panel { text-align: center; padding: 16px; background: #12161c; border-radius: 12px; margin-top: 12px; border: 1px solid #26303d; }
+.cs-accel-speed { font-size: 28px; font-weight: 800; color: #4fc3f7; }
+.cs-accel-time { font-size: 36px; font-weight: 800; color: #66bb6a; margin: 4px 0; }
+.cs-console { margin-top: 10px; background: #0d1015; border: 1px solid #26303d; border-radius: 8px; padding: 10px; font-size: 11px; color: #4fc3f7; max-height: 130px; overflow-y: auto; white-space: pre-wrap; }
+.garage-item { background: #12161c; border: 1px solid #26303d; border-radius: 8px; padding: 9px 10px; margin-top: 6px; font-size: 12px; }

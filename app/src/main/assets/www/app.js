@@ -2,7 +2,36 @@
   const hasNative = typeof window.AndroidObd !== "undefined";
   const $ = (id) => document.getElementById(id);
 
-  // --- EXPANDED VIN / WMI / VDS ENGINE & MODEL DATABASE ---
+  // --- NAVIGATION (CAR SCANNER TILE NAVIGATION) ---
+  const SCREEN_TITLES = {
+    home: "Car Scanner",
+    dashboard: "Панель приборов",
+    sensors: "Все датчики",
+    dtc: "Ошибки (DTC)",
+    misfire: "Троение и смесь",
+    inspect: "Осмотр авто",
+    perf: "Замер разгона",
+    logs: "Запись данных",
+    ecuinfo: "Паспорт авто",
+    settings: "Настройки подключения"
+  };
+
+  function openScreen(name) {
+    document.querySelectorAll(".cs-screen").forEach((s) => s.classList.remove("active"));
+    const target = $("screen-" + name);
+    if (target) target.classList.add("active");
+    $("screenTitle").textContent = SCREEN_TITLES[name] || "Car Scanner";
+    $("backHomeBtn").classList.toggle("hidden", name === "home");
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll(".cs-tile").forEach((tile) => {
+    tile.addEventListener("click", () => openScreen(tile.dataset.target));
+  });
+  $("backHomeBtn").addEventListener("click", () => openScreen("home"));
+  $("settingsBtn").addEventListener("click", () => openScreen("settings"));
+
+  // --- VIN / MODEL DATABASE ---
   const WMI_MAP = {
     "XTA": "Lada / АВТОВАЗ (Россия)",
     "XTT": "УАЗ (Россия)",
@@ -35,7 +64,7 @@
   const MODEL_HINTS = [
     { prefix: "XTAGFL11", model: "Lada Vesta / SW Cross 1.8 (ВАЗ-21179, М86)", norms: "ХХ: 780–840 об/мин • MAP: 31–36 кПа • LTFT: ±5%", weak: "ДМРВ/ДК1, катушки зажигания, гофра глушителя, подсос по впуску" },
     { prefix: "XTAGFL13", model: "Lada Vesta 1.6 (ВАЗ-21129, М86)", norms: "ХХ: 780–840 об/мин • MAP: 30–35 кПа • LTFT: ±5%", weak: "Катушки, датчик фаз, клапан абсорбера EVAP" },
-    { prefix: "XTAGAB", model: "Lada Granta / Kalina (М74 / М86)", norms: "ХХ: 800–860 об/мин • MAP: 31–37 кПа • LTFT: ±6%", weak: "ДПДЗ/РХХ (тросик), ДК1, модуль зажигания" },
+    { prefix: "XTAGAB", model: "Lada Granta / Kalina (М74 / М86)", norms: "ХХ: 800–860 об/мин • MAP: 31–37 кПа • LTFT: ±6%", weak: "ДПДЗ/РХХ, ДК1, модуль зажигания" },
     { prefix: "XW8ZZZ5N", model: "VW Tiguan (5N / AD1) TSI", norms: "ХХ: 720–780 об/мин • MAP: 29–35 кПа (атм) • LTFT: ±6%", weak: "Цепь ГРМ (P0016), маслоотделитель (бедная смесь P0171), актуатор турбины (P0299)" },
     { prefix: "XW8ZZZ3C", model: "VW Passat / Skoda Superb TSI", norms: "ХХ: 720–780 об/мин • LTFT: ±6%", weak: "ТНВД, форсунки, цепь ГРМ, байпас турбины" },
     { prefix: "TMB", model: "Skoda Octavia / Rapid / Kodiaq", norms: "ХХ: 720–800 об/мин • LTFT: ±6%", weak: "Клапан фазорегулятора, катушки, герметичность впуска" },
@@ -71,7 +100,7 @@
     }
     const rem = sum % 11;
     const expected = rem === 10 ? "X" : String(rem);
-    return vin[8] === expected ? `OK (${expected})` : `Не сошлась (ожидалось ${expected}, для РФ/ЕС норма)`;
+    return vin[8] === expected ? `Совпадает (${expected})` : `Не сошлась (ожидалось ${expected}, для РФ/ЕС норма)`;
   }
 
   // --- DTC DICTIONARY ---
@@ -84,82 +113,82 @@
     "P0113": "Высокий уровень сигнала датчика температуры воздуха на впуске (IAT)",
     "P0118": "Высокий уровень сигнала датчика температуры охлаждающей жидкости (ДТОЖ)",
     "P0128": "Температура охлаждающей жидкости ниже температуры открытия термостата",
-    "P0130": "Неисправность цепи датчика кислорода (Банк 1, Датчик 1)",
-    "P0134": "Нет активности датчика кислорода (Банк 1, Датчик 1)",
-    "P0136": "Неисправность цепи второго датчика кислорода после катализатора (Банк 1, Датчик 2)",
-    "P0171": "Слишком бедная топливовоздушная смесь (Банк 1) — подсос воздуха или давление топлива",
-    "P0172": "Слишком богатая топливовоздушная смесь (Банк 1) — льют форсунки или врёт ДМРВ",
-    "P0201": "Неисправность цепи управления форсункой цилиндра 1",
-    "P0202": "Неисправность цепи управления форсункой цилиндра 2",
-    "P0203": "Неисправность цепи управления форсункой цилиндра 3",
-    "P0204": "Неисправность цепи управления форсункой цилиндра 4",
-    "P0234": "Передув турбокомпрессора (давление наддува выше нормы)",
-    "P0299": "Недодув турбокомпрессора (утечка наддува, актуатор N75, байпас)",
-    "P0300": "Обнаружены множественные/случайные пропуски воспламенения",
-    "P0301": "Пропуски воспламенения в цилиндре 1 (свеча, катушка, компрессия)",
-    "P0302": "Пропуски воспламенения в цилиндре 2",
-    "P0303": "Пропуски воспламенения в цилиндре 3",
-    "P0304": "Пропуски воспламенения в цилиндре 4",
-    "P0325": "Неисправность цепи датчика детонации (ДД)",
-    "P0335": "Неисправность датчика положения коленчатого вала (ДПКВ)",
+    "P0130": "Неисправность цепи первого датчика кислорода (до катализатора)",
+    "P0134": "Нет активности первого датчика кислорода (до катализатора)",
+    "P0136": "Неисправность цепи второго датчика кислорода (после катализатора)",
+    "P0171": "Слишком бедная смесь (Банк 1) — подсос воздуха или низкое давление топлива",
+    "P0172": "Слишком богатая смесь (Банк 1) — льют форсунки или врёт ДМРВ",
+    "P0201": "Неисправность цепи форсунки цилиндра 1",
+    "P0202": "Неисправность цепи форсунки цилиндра 2",
+    "P0203": "Неисправность цепи форсунки цилиндра 3",
+    "P0204": "Неисправность цепи форсунки цилиндра 4",
+    "P0234": "Передув турбины (давление наддува выше нормы)",
+    "P0299": "Недодув турбины (утечка наддува, актуатор или байпас)",
+    "P0300": "Случайные / множественные пропуски зажигания по цилиндрам",
+    "P0301": "Пропуски зажигания в цилиндре 1 (свеча, катушка или компрессия)",
+    "P0302": "Пропуски зажигания в цилиндре 2",
+    "P0303": "Пропуски зажигания в цилиндре 3",
+    "P0304": "Пропуски зажигания в цилиндре 4",
+    "P0325": "Неисправность цепи датчика детонации",
+    "P0335": "Неисправность датчика положения коленвала (ДПКВ)",
     "P0340": "Неисправность датчика положения распредвала (ДПРВ)",
-    "P0420": "Эффективность каталитического нейтрализатора ниже порога (Банк 1)",
-    "P0441": "Неверная продувка системы улавливания паров топлива (клапан абсорбера EVAP)",
+    "P0420": "Низкая эффективность катализатора (Банк 1)",
+    "P0441": "Неверная продувка абсорбера паров топлива (клапан EVAP)",
     "P0500": "Неисправность датчика скорости автомобиля",
-    "P0505": "Неисправность системы регулирования холостого хода / дросселя",
+    "P0505": "Неисправность регулирования холостого хода / дросселя",
     "P0562": "Низкое напряжение бортовой сети (генератор / АКБ / масса)",
     "P0606": "Внутренняя ошибка процессора ЭБУ",
-    "P1304": "Пропуски воспламенения в цилиндре 4, критичные для нейтрализатора (ВАЗ М86)",
-    "P2135": "Рассогласование датчиков положения дроссельной заслонки (ДПДЗ)",
+    "P1304": "Пропуски зажигания в цилиндре 4, опасные для катализатора (ВАЗ М86)",
+    "P2135": "Рассогласование датчиков положения дроссельной заслонки",
     "P2187": "Слишком бедная смесь на холостом ходу (Банк 1)",
-    "U0100": "Потеря связи по CAN-шине с блоком управления двигателем (ECM)",
+    "U0100": "Потеря связи по CAN-шине с блоком управления двигателем",
     "U0121": "Потеря связи с блоком ABS/ESP"
   };
 
-  // --- 40+ STANDARD OBD2 PIDS ---
+  // --- 40+ STANDARD OBD2 PIDS WITH HUMAN-READABLE HINTS ---
   const PIDS = [
-    { pid: "0C", name: "Обороты ДВС (RPM)", unit: "об/мин", group: "core", fn: (b) => Math.round((b[0]*256 + b[1])/4) },
-    { pid: "0D", name: "Скорость авто", unit: "км/ч", group: "core", fn: (b) => b[0] },
-    { pid: "05", name: "Температура ОЖ", unit: "°C", group: "core", fn: (b) => b[0] - 40 },
-    { pid: "04", name: "Нагрузка ДВС", unit: "%", group: "core", fn: (b) => Math.round(b[0]*100/255) },
-    { pid: "11", name: "Дроссель (абс.)", unit: "%", group: "core", fn: (b) => Math.round(b[0]*100/255) },
-    { pid: "0E", name: "УОЗ (зажигание)", unit: "°", group: "core", fn: (b) => (b[0]/2 - 64).toFixed(1) },
-    { pid: "0B", name: "Давление впуска (MAP)", unit: "кПа", group: "air", fn: (b) => b[0] },
-    { pid: "33", name: "Атм. давление (BARO)", unit: "кПа", group: "air", fn: (b) => b[0] },
-    { pid: "10", name: "Расход воздуха (MAF)", unit: "г/с", group: "air", fn: (b) => ((b[0]*256 + b[1])/100).toFixed(2) },
-    { pid: "0F", name: "Темп. воздуха впуска", unit: "°C", group: "air", fn: (b) => b[0] - 40 },
-    { pid: "46", name: "Темп. наружного воздуха", unit: "°C", group: "air", fn: (b) => b[0] - 40 },
-    { pid: "06", name: "Кратк. коррекция (STFT1)", unit: "%", group: "fuel", fn: (b) => ((b[0]-128)*100/128).toFixed(1) },
-    { pid: "07", name: "Долг. коррекция (LTFT1)", unit: "%", group: "fuel", fn: (b) => ((b[0]-128)*100/128).toFixed(1) },
-    { pid: "08", name: "Кратк. коррекция (STFT2)", unit: "%", group: "fuel", fn: (b) => ((b[0]-128)*100/128).toFixed(1) },
-    { pid: "09", name: "Долг. коррекция (LTFT2)", unit: "%", group: "fuel", fn: (b) => ((b[0]-128)*100/128).toFixed(1) },
-    { pid: "44", name: "Коэфф. смеси (Lambda)", unit: "λ", group: "fuel", fn: (b) => ((b[0]*256 + b[1])*2/65536).toFixed(3) },
-    { pid: "0A", name: "Давление топлива", unit: "кПа", group: "fuel", fn: (b) => b[0]*3 },
-    { pid: "22", name: "Давление в рампе (отн.)", unit: "кПа", group: "fuel", fn: (b) => ((b[0]*256 + b[1])*0.079).toFixed(0) },
-    { pid: "23", name: "Давление в рампе (GDI)", unit: "кПа", group: "fuel", fn: (b) => (b[0]*256 + b[1])*10 },
-    { pid: "2F", name: "Уровень топлива", unit: "%", group: "fuel", fn: (b) => Math.round(b[0]*100/255) },
-    { pid: "5E", name: "Расход топлива ДВС", unit: "л/ч", group: "fuel", fn: (b) => ((b[0]*256 + b[1])/20).toFixed(2) },
-    { pid: "14", name: "Лямбда B1S1 (напр.)", unit: "В", group: "fuel", fn: (b) => (b[0]/200).toFixed(2) },
-    { pid: "15", name: "Лямбда B1S2 (напр.)", unit: "В", group: "fuel", fn: (b) => (b[0]/200).toFixed(2) },
-    { pid: "42", name: "Напряжение модуля ЭБУ", unit: "В", group: "all", fn: (b) => ((b[0]*256 + b[1])/1000).toFixed(2) },
-    { pid: "43", name: "Абсолютная нагрузка", unit: "%", group: "all", fn: (b) => Math.round((b[0]*256 + b[1])*100/255) },
-    { pid: "45", name: "Отн. положение дросселя", unit: "%", group: "all", fn: (b) => Math.round(b[0]*100/255) },
-    { pid: "47", name: "Дроссель B", unit: "%", group: "all", fn: (b) => Math.round(b[0]*100/255) },
-    { pid: "49", name: "Педаль газа D", unit: "%", group: "all", fn: (b) => Math.round(b[0]*100/255) },
-    { pid: "4A", name: "Педаль газа E", unit: "%", group: "all", fn: (b) => Math.round(b[0]*100/255) },
-    { pid: "4C", name: "Привод дросселя", unit: "%", group: "all", fn: (b) => Math.round(b[0]*100/255) },
-    { pid: "2C", name: "Заданный EGR", unit: "%", group: "all", fn: (b) => Math.round(b[0]*100/255) },
-    { pid: "2D", name: "Ошибка EGR", unit: "%", group: "all", fn: (b) => ((b[0]-128)*100/128).toFixed(1) },
-    { pid: "2E", name: "Продувка абсорбера", unit: "%", group: "all", fn: (b) => Math.round(b[0]*100/255) },
-    { pid: "3C", name: "Темп. катализатора B1S1", unit: "°C", group: "all", fn: (b) => ((b[0]*256 + b[1])/10 - 40).toFixed(0) },
-    { pid: "3E", name: "Темп. катализатора B1S2", unit: "°C", group: "all", fn: (b) => ((b[0]*256 + b[1])/10 - 40).toFixed(0) },
-    { pid: "5C", name: "Температура масла ДВС", unit: "°C", group: "all", fn: (b) => b[0] - 40 },
-    { pid: "1F", name: "Время с запуска ДВС", unit: "сек", group: "all", fn: (b) => b[0]*256 + b[1] },
-    { pid: "21", name: "Пробег с горящим MIL", unit: "км", group: "all", fn: (b) => b[0]*256 + b[1] },
-    { pid: "30", name: "Прогревов после сброса", unit: "раз", group: "all", fn: (b) => b[0] },
-    { pid: "31", name: "Пробег после сброса", unit: "км", group: "all", fn: (b) => b[0]*256 + b[1] },
-    { pid: "4D", name: "Время работы с MIL", unit: "мин", group: "all", fn: (b) => b[0]*256 + b[1] },
-    { pid: "4E", name: "Время после сброса ош.", unit: "мин", group: "all", fn: (b) => b[0]*256 + b[1] }
+    { pid: "0C", name: "Обороты двигателя", hint: "Норма ХХ: 680–850", unit: "об/мин", group: "core", fn: (b) => Math.round((b[0]*256 + b[1])/4) },
+    { pid: "0D", name: "Скорость автомобиля", hint: "По датчику ЭБУ", unit: "км/ч", group: "core", fn: (b) => b[0] },
+    { pid: "05", name: "Температура охлаждающей жидкости", hint: "Рабочая: 85–98 °C", unit: "°C", group: "core", fn: (b) => b[0] - 40 },
+    { pid: "04", name: "Расчётная нагрузка на двигатель", hint: "На ХХ обычно 18–26%", unit: "%", group: "core", fn: (b) => Math.round(b[0]*100/255) },
+    { pid: "11", name: "Положение дроссельной заслонки", hint: "На ХХ: 10–16%", unit: "%", group: "core", fn: (b) => Math.round(b[0]*100/255) },
+    { pid: "0E", name: "Угол опережения зажигания (УОЗ)", hint: "На ХХ: +5° .. +15°", unit: "°", group: "core", fn: (b) => (b[0]/2 - 64).toFixed(1) },
+    { pid: "0B", name: "Давление во впускном коллекторе (MAP)", hint: "Атмо ХХ: 28–38 кПа", unit: "кПа", group: "air", fn: (b) => b[0] },
+    { pid: "33", name: "Атмосферное давление (BARO)", hint: "Около 99–102 кПа", unit: "кПа", group: "air", fn: (b) => b[0] },
+    { pid: "10", name: "Массовый расход воздуха (MAF)", hint: "Норма ХХ: 2.0–3.2 г/с", unit: "г/с", group: "air", fn: (b) => ((b[0]*256 + b[1])/100).toFixed(2) },
+    { pid: "0F", name: "Температура воздуха на впуске", hint: "Зависит от подкапотки", unit: "°C", group: "air", fn: (b) => b[0] - 40 },
+    { pid: "46", name: "Температура наружного воздуха", hint: "Датчик бампера", unit: "°C", group: "air", fn: (b) => b[0] - 40 },
+    { pid: "06", name: "Краткосрочная коррекция топлива (STFT)", hint: "Норма: -8% .. +8%", unit: "%", group: "fuel", fn: (b) => ((b[0]-128)*100/128).toFixed(1) },
+    { pid: "07", name: "Долгосрочная коррекция топлива (LTFT)", hint: "Норма: -8% .. +8%", unit: "%", group: "fuel", fn: (b) => ((b[0]-128)*100/128).toFixed(1) },
+    { pid: "08", name: "Краткосрочная коррекция Банк 2", hint: "Для V6 / V8 моторов", unit: "%", group: "fuel", fn: (b) => ((b[0]-128)*100/128).toFixed(1) },
+    { pid: "09", name: "Долгосрочная коррекция Банк 2", hint: "Для V6 / V8 моторов", unit: "%", group: "fuel", fn: (b) => ((b[0]-128)*100/128).toFixed(1) },
+    { pid: "44", name: "Коэффициент избытка воздуха (Lambda)", hint: "Идеал стехиометрии: 1.00", unit: "λ", group: "fuel", fn: (b) => ((b[0]*256 + b[1])*2/65536).toFixed(3) },
+    { pid: "0A", name: "Давление топлива", hint: "Распределённый впрыск", unit: "кПа", group: "fuel", fn: (b) => b[0]*3 },
+    { pid: "22", name: "Давление в топливной рампе (отн.)", hint: "Относительно коллектора", unit: "кПа", group: "fuel", fn: (b) => ((b[0]*256 + b[1])*0.079).toFixed(0) },
+    { pid: "23", name: "Давление в рампе (прямой впрыск GDI)", hint: "ТНВД: 3000–15000 кПа", unit: "кПа", group: "fuel", fn: (b) => (b[0]*256 + b[1])*10 },
+    { pid: "2F", name: "Уровень топлива в баке", hint: "По датчику уровня", unit: "%", group: "fuel", fn: (b) => Math.round(b[0]*100/255) },
+    { pid: "5E", name: "Расход топлива по ЭБУ", hint: "Прямой расчёт форсунок", unit: "л/ч", group: "fuel", fn: (b) => ((b[0]*256 + b[1])/20).toFixed(2) },
+    { pid: "14", name: "Датчик кислорода 1 (до катализатора)", hint: "Пульсация 0.1–0.9 В", unit: "В", group: "fuel", fn: (b) => (b[0]/200).toFixed(2) },
+    { pid: "15", name: "Датчик кислорода 2 (после катализатора)", hint: "Ровно ~0.6–0.8 В", unit: "В", group: "fuel", fn: (b) => (b[0]/200).toFixed(2) },
+    { pid: "42", name: "Напряжение бортовой сети (ЭБУ)", hint: "Норма зарядки: 13.6–14.6 В", unit: "В", group: "core", fn: (b) => ((b[0]*256 + b[1])/1000).toFixed(2) },
+    { pid: "43", name: "Абсолютная нагрузка двигателя", hint: "Наполнение цилиндров", unit: "%", group: "core", fn: (b) => Math.round((b[0]*256 + b[1])*100/255) },
+    { pid: "45", name: "Относительное положение дросселя", hint: "От упора закрытия", unit: "%", group: "core", fn: (b) => Math.round(b[0]*100/255) },
+    { pid: "47", name: "Положение дросселя B", hint: "Второй канал датчика", unit: "%", group: "core", fn: (b) => Math.round(b[0]*100/255) },
+    { pid: "49", name: "Положение педали газа (канал D)", hint: "Отпущена: ~14–16%", unit: "%", group: "core", fn: (b) => Math.round(b[0]*100/255) },
+    { pid: "4A", name: "Положение педали газа (канал E)", hint: "Контрольный канал", unit: "%", group: "core", fn: (b) => Math.round(b[0]*100/255) },
+    { pid: "4C", name: "Команда привода дросселя", hint: "Заданный угол ЭБУ", unit: "%", group: "core", fn: (b) => Math.round(b[0]*100/255) },
+    { pid: "2C", name: "Заданное открытие клапана EGR", hint: "Рециркуляция газов", unit: "%", group: "air", fn: (b) => Math.round(b[0]*100/255) },
+    { pid: "2D", name: "Ошибка клапана EGR", hint: "Норма около 0%", unit: "%", group: "air", fn: (b) => ((b[0]-128)*100/128).toFixed(1) },
+    { pid: "2E", name: "Продувка клапана абсорбера (EVAP)", hint: "Вентиляция бака", unit: "%", group: "fuel", fn: (b) => Math.round(b[0]*100/255) },
+    { pid: "3C", name: "Температура катализатора (датчик 1)", hint: "Рабочая: 350–750 °C", unit: "°C", group: "air", fn: (b) => ((b[0]*256 + b[1])/10 - 40).toFixed(0) },
+    { pid: "3E", name: "Температура катализатора (датчик 2)", hint: "Выход катализатора", unit: "°C", group: "air", fn: (b) => ((b[0]*256 + b[1])/10 - 40).toFixed(0) },
+    { pid: "5C", name: "Температура моторного масла", hint: "Если есть датчик в картере", unit: "°C", group: "core", fn: (b) => b[0] - 40 },
+    { pid: "1F", name: "Время работы после запуска мотора", hint: "С момента пуска", unit: "сек", group: "core", fn: (b) => b[0]*256 + b[1] },
+    { pid: "21", name: "Пробег с горящим Check Engine", hint: "0 км, если лампа не горит", unit: "км", group: "core", fn: (b) => b[0]*256 + b[1] },
+    { pid: "30", name: "Прогревов мотора после сброса ошибок", hint: "Менее 5 = недавно сбрасывали", unit: "раз", group: "core", fn: (b) => b[0] },
+    { pid: "31", name: "Пробег после сброса ошибок", hint: "Менее 100 км = свежий сброс", unit: "км", group: "core", fn: (b) => b[0]*256 + b[1] },
+    { pid: "4D", name: "Время работы мотора с Check Engine", hint: "В минутах", unit: "мин", group: "core", fn: (b) => b[0]*256 + b[1] },
+    { pid: "4E", name: "Время после сброса ошибок", hint: "В минутах", unit: "мин", group: "core", fn: (b) => b[0]*256 + b[1] }
   ];
 
   // --- SIMULATOR PROFILES ---
@@ -226,6 +255,7 @@
   let lastPollTime = 0;
   let lastBeepTime = 0;
   let lastInspectionReport = "";
+  let activeSensorGroup = "all";
   const rpmHistory = [];
   const latestValues = {};
   const telemetryLog = [];
@@ -233,7 +263,6 @@
   let snapBefore = null;
   let snapAfter = null;
 
-  // Trip & Accel state
   let tripDistKm = 0;
   let tripFuelL = 0;
   let accelState = "idle";
@@ -249,40 +278,53 @@
     el.scrollTop = el.scrollHeight;
   }
 
-  // Tabs
-  document.querySelectorAll(".tab").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-      btn.classList.add("active");
-      $("tab-" + btn.dataset.tab).classList.add("active");
+  function setStatus(elmOk, ecuOk, elmText, ecuText) {
+    $("elmDot").className = "cs-dot " + (elmOk ? "on" : "off");
+    $("ecuDot").className = "cs-dot " + (ecuOk ? "on" : "off");
+    $("elmStatusText").textContent = elmText;
+    $("ecuStatusText").textContent = ecuText;
+  }
+
+  // Build Car Scanner Sensor List Rows
+  function buildSensorList() {
+    const box = $("sensorListRows");
+    box.innerHTML = "";
+    PIDS.forEach((p) => {
+      const row = document.createElement("div");
+      row.className = "cs-sensor-row";
+      row.id = "row_pid_" + p.pid;
+      row.dataset.group = p.group;
+      row.dataset.search = (p.name + " " + p.hint + " " + p.pid).toLowerCase();
+      row.innerHTML = `
+        <div>
+          <div class="cs-s-name">${p.name}</div>
+          <div class="cs-s-sub">${p.hint} • PID ${p.pid}</div>
+        </div>
+        <div class="cs-s-val" id="val_pid_${p.pid}">— <small style="font-size:11px;color:#90a4ae;">${p.unit}</small></div>
+      `;
+      box.appendChild(row);
+    });
+    filterSensors();
+  }
+
+  function filterSensors() {
+    const q = ($("sensorSearchInput").value || "").trim().toLowerCase();
+    document.querySelectorAll("#sensorListRows .cs-sensor-row").forEach((row) => {
+      const matchGrp = activeSensorGroup === "all" || row.dataset.group === activeSensorGroup;
+      const matchText = !q || row.dataset.search.includes(q);
+      row.classList.toggle("hidden", !(matchGrp && matchText));
+    });
+  }
+
+  document.querySelectorAll(".cs-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      document.querySelectorAll(".cs-chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+      activeSensorGroup = chip.dataset.grp;
+      filterSensors();
     });
   });
-
-  // Render Live Grid
-  function buildLiveGrid() {
-    const grid = $("liveGrid");
-    grid.innerHTML = "";
-    PIDS.forEach((p) => {
-      const card = document.createElement("div");
-      card.className = "metric";
-      card.id = "card_pid_" + p.pid;
-      card.innerHTML = `<span>${p.name} (${p.pid})</span><strong id="val_pid_${p.pid}">—</strong><small>${p.unit}</small>`;
-      grid.appendChild(card);
-    });
-    filterLiveGrid();
-  }
-
-  function filterLiveGrid() {
-    const grp = $("pidGroupSelect").value;
-    PIDS.forEach((p) => {
-      const el = $("card_pid_" + p.pid);
-      if (!el) return;
-      const show = grp === "all" || p.group === grp || (grp === "core" && p.group === "core");
-      el.classList.toggle("hidden", !show);
-    });
-  }
-  $("pidGroupSelect").addEventListener("change", filterLiveGrid);
+  $("sensorSearchInput").addEventListener("input", filterSensors);
 
   // Dictionary search
   function renderDictionary(query = "") {
@@ -316,17 +358,27 @@
     const box = $("garageList");
     if (!garage.length) return;
     box.innerHTML = garage.map((c) =>
-      `<div class="garage-item"><strong>${c.make}</strong> (${c.year})<br><span class="sub">VIN: ${c.vin} • ${c.date}</span></div>`
+      `<div class="garage-item"><strong>${c.make}</strong> ${c.year ? "(" + c.year + ")" : ""}<br><span class="cs-hint-text">VIN: ${c.vin} • ${c.date}</span></div>`
     ).join("");
   }
 
-  // Mode selector
+  // Mode selector & quick labels on Home
   function updateModeUI() {
     const mode = $("modeSelect").value;
-    $("simBox").classList.toggle("hidden", mode !== "sim");
     $("deviceBox").classList.toggle("hidden", !["bt", "ble", "usb"].includes(mode));
     $("wifiBox").classList.toggle("hidden", mode !== "wifi");
     $("usbBox").classList.toggle("hidden", mode !== "usb");
+
+    const profText = $("simProfile").options[$("simProfile").selectedIndex].text;
+    $("quickProfileLabel").textContent = profText;
+    const modeNames = {
+      sim: "Демо-режим (без адаптера)",
+      bt: "Подключение через Bluetooth ELM327",
+      ble: "Подключение через Bluetooth 4.0 LE",
+      wifi: "Подключение через Wi-Fi ELM327",
+      usb: "Подключение через USB OTG кабель"
+    };
+    $("quickConnModeLabel").textContent = modeNames[mode] || "";
     if (["bt", "ble", "usb"].includes(mode)) refreshDeviceList();
   }
 
@@ -347,7 +399,7 @@
       log("Ошибка чтения устройств: " + e.message);
     }
     if (!list.length) {
-      sel.innerHTML = `<option value="">Устройства не найдены (нажмите Обновить)</option>`;
+      sel.innerHTML = `<option value="">Адаптеры не найдены (нажмите Найти)</option>`;
       return;
     }
     list.forEach((d) => {
@@ -359,12 +411,13 @@
   }
 
   $("modeSelect").addEventListener("change", updateModeUI);
+  $("simProfile").addEventListener("change", updateModeUI);
   $("refreshDevicesBtn").addEventListener("click", () => {
     refreshDeviceList();
     if ($("modeSelect").value === "ble") setTimeout(refreshDeviceList, 2500);
   });
 
-  // Resilient OBD command sender with retry & buffer flush
+  // Resilient OBD command sender
   async function sendObd(cmd, timeout = 2000, retries = 1) {
     if (simMode) return simulateCommand(cmd);
     if (!hasNative) throw new Error("Нативный мост AndroidObd недоступен");
@@ -375,7 +428,7 @@
       const parsed = JSON.parse(raw);
       if (parsed.ok) {
         if (parsed.latencyMs !== undefined) {
-          $("pingBadge").textContent = `Задержка: ${parsed.latencyMs} мс`;
+          $("pingBadge").textContent = `Отклик: ${parsed.latencyMs} мс`;
         }
         const out = parsed.data || "";
         if (out && !out.includes("?")) return out;
@@ -540,11 +593,11 @@
     return null;
   }
 
-  // --- AUTO IDENTIFICATION + MODEL PROFILE ---
+  // --- AUTO IDENTIFICATION ---
   async function identifyVehicle(protoCode = "0") {
-    log("Сброс ELM327 (ATZ)...");
+    log("Инициализация ELM327...");
     const ver = await sendObd("ATZ", 2500);
-    log("Адаптер: " + ver);
+    setStatus(true, false, ver || "ELM327 OK", "Поиск ЭБУ...");
     await sendObd("ATE0", 1000);
     await sendObd("ATL0", 1000);
     await sendObd("ATH1", 1000);
@@ -554,6 +607,7 @@
     const raw0100 = await sendObd("0100", 3500);
     const proto = await sendObd("ATDP", 1500);
     $("protoVal").textContent = `${proto || "Авто"} • ${volt || "—"}`;
+    setStatus(true, true, "Подключено", proto || "CAN / OBD-II");
 
     const ecuMatches = Array.from(new Set(raw0100.match(/7E[8-F]/gi) || []));
     const ecuNames = ecuMatches.map((id) => {
@@ -603,7 +657,7 @@
       $("makeVal").textContent = `${make} ${year ? "(" + year + ")" : ""}`;
       $("modelVal").textContent = hint ? hint.model : `VDS: ${vin.substring(3, 9)}`;
       $("refNormVal").textContent = hint ? hint.norms : "ХХ: 680–850 об/мин • MAP: 28–38 кПа • LTFT: ±7%";
-      $("weakSpotsVal").textContent = hint ? hint.weak : "Нажмите vPIC онлайн для уточнения мотора";
+      $("weakSpotsVal").textContent = hint ? hint.weak : "Нажмите «Уточнить по VIN»";
       $("carBadge").textContent = `${hint ? hint.model.split("(")[0].trim() : make} • ${vin}`;
       saveToGarage({ vin, make, year });
     } else {
@@ -617,19 +671,68 @@
     }
   }
 
-  // Smart ELM controls
+  // Connect / Disconnect
+  $("mainConnectBtn").addEventListener("click", async () => {
+    const mode = $("modeSelect").value;
+    try {
+      $("mainConnectBtn").disabled = true;
+      $("mainConnectBtn").textContent = "Подключение...";
+      if (mode === "sim") {
+        simMode = true;
+        simTick = 0;
+        connected = true;
+      } else {
+        simMode = false;
+        if (!hasNative) throw new Error("Запустите собранный APK на смартфоне Android");
+        const target = mode === "wifi" ? $("wifiAddr").value.trim() : $("deviceSelect").value;
+        if (!target) {
+          openScreen("settings");
+          throw new Error("Выберите адаптер в настройках подключения");
+        }
+        const extra = mode === "usb" ? $("usbBaud").value : "";
+        const res = JSON.parse(window.AndroidObd.connect(mode, target, extra));
+        if (!res.ok) throw new Error(res.error || "Не удалось подключиться");
+        connected = true;
+      }
+      $("mainConnectBtn").classList.add("hidden");
+      $("mainDisconnectBtn").classList.remove("hidden");
+      await identifyVehicle($("protocolSelect").value);
+      startPolling();
+    } catch (e) {
+      connected = false;
+      setStatus(false, false, "Ошибка", "Нет связи");
+      log("ОШИБКА: " + e.message);
+      alert(e.message);
+    } finally {
+      $("mainConnectBtn").disabled = false;
+      $("mainConnectBtn").textContent = "Подключить";
+    }
+  });
+
+  $("mainDisconnectBtn").addEventListener("click", () => {
+    stopPolling();
+    if (hasNative && !simMode) window.AndroidObd.disconnect();
+    connected = false;
+    simMode = false;
+    setStatus(false, false, "Отключено", "Нет связи");
+    $("mainDisconnectBtn").classList.add("hidden");
+    $("mainConnectBtn").classList.remove("hidden");
+    $("alertBanner").classList.add("hidden");
+  });
+
+  // Settings ELM buttons
   $("reinitElmBtn").addEventListener("click", async () => {
-    if (!connected) return alert("Сначала подключитесь к сканеру");
+    if (!connected) return alert("Сначала нажмите «Подключить»");
     try {
       await identifyVehicle($("protocolSelect").value);
-      alert("Адаптер ELM327 переинициализирован.");
+      alert("Адаптер перезапущен.");
     } catch (e) {
-      alert("Ошибка переинициализации: " + e.message);
+      alert("Ошибка: " + e.message);
     }
   });
 
   $("applyProtoBtn").addEventListener("click", async () => {
-    if (!connected) return alert("Сначала подключитесь к сканеру");
+    if (!connected) return alert("Сначала нажмите «Подключить»");
     try {
       await identifyVehicle($("protocolSelect").value);
     } catch (e) {
@@ -638,18 +741,17 @@
   });
 
   $("pingElmBtn").addEventListener("click", async () => {
-    if (!connected) return alert("Сначала подключитесь к сканеру");
+    if (!connected) return alert("Сначала нажмите «Подключить»");
     const t0 = performance.now();
     await sendObd("0100", 1500);
     const ms = Math.round(performance.now() - t0);
-    $("pingBadge").textContent = `Задержка: ${ms} мс`;
-    alert(`Отклик адаптера + ЭБУ: ${ms} мс`);
+    $("pingBadge").textContent = `Отклик: ${ms} мс`;
+    alert(`Скорость ответа адаптера и ЭБУ: ${ms} мс`);
   });
 
-  // Online NHTSA vPIC lookup
   $("vpicBtn").addEventListener("click", async () => {
     const vin = $("vinVal").textContent.trim();
-    if (!vin || vin.length !== 17) return alert("Сначала подключитесь к авто и считайте 17-значный VIN");
+    if (!vin || vin.length !== 17) return alert("Сначала подключитесь к авто и считайте VIN");
     try {
       $("vpicBtn").disabled = true;
       const resp = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${vin}?format=json`);
@@ -660,62 +762,19 @@
         $("modelVal").textContent = `${item.Model || ""} ${item.DisplacementL ? item.DisplacementL + "L" : ""} ${item.FuelTypePrimary || ""}`.trim();
         $("carBadge").textContent = `${item.Make} ${item.Model || ""} • ${vin}`;
       } else {
-        alert("В базе NHTSA vPIC нет записи для этого VIN (характерно для сборки РФ/ЕС).");
+        alert("В базе NHTSA vPIC нет записи для этого VIN (обычно для авто сборки РФ/ЕС).");
       }
     } catch (e) {
-      alert("Ошибка запроса NHTSA vPIC: " + e.message);
+      alert("Ошибка запроса: " + e.message);
     } finally {
       $("vpicBtn").disabled = false;
     }
   });
 
-  // Connect / Disconnect
-  $("connectBtn").addEventListener("click", async () => {
-    const mode = $("modeSelect").value;
-    try {
-      $("connectBtn").disabled = true;
-      if (mode === "sim") {
-        simMode = true;
-        simTick = 0;
-        connected = true;
-      } else {
-        simMode = false;
-        if (!hasNative) throw new Error("Запустите собранный APK на смартфоне Android");
-        const target = mode === "wifi" ? $("wifiAddr").value.trim() : $("deviceSelect").value;
-        if (!target) throw new Error("Выберите адаптер из списка");
-        const extra = mode === "usb" ? $("usbBaud").value : "";
-        const res = JSON.parse(window.AndroidObd.connect(mode, target, extra));
-        if (!res.ok) throw new Error(res.error || "Не удалось подключиться");
-        connected = true;
-      }
-      $("connPill").textContent = "Подключено";
-      $("connPill").className = "pill on";
-      $("disconnectBtn").classList.remove("hidden");
-      await identifyVehicle($("protocolSelect").value);
-    } catch (e) {
-      connected = false;
-      log("ОШИБКА: " + e.message);
-      alert(e.message);
-    } finally {
-      $("connectBtn").disabled = false;
-    }
-  });
-
-  $("disconnectBtn").addEventListener("click", () => {
-    stopPolling();
-    if (hasNative && !simMode) window.AndroidObd.disconnect();
-    connected = false;
-    simMode = false;
-    $("connPill").textContent = "Отключено";
-    $("connPill").className = "pill off";
-    $("disconnectBtn").classList.add("hidden");
-    $("alertBanner").classList.add("hidden");
-  });
-
   $("atSendBtn").addEventListener("click", async () => {
     const cmd = $("atInput").value.trim();
     if (!cmd) return;
-    if (!connected) return alert("Сначала подключитесь к сканеру");
+    if (!connected) return alert("Сначала нажмите «Подключить»");
     try {
       log("TX: " + cmd);
       const out = await sendObd(cmd, 2500);
@@ -725,7 +784,7 @@
     }
   });
 
-  // --- ALERTS CHECKER ---
+  // --- ALERTS ---
   function checkAlerts() {
     const maxCool = Number($("thrCoolant").value) || 103;
     const minVolt = Number($("thrVolt").value) || 13.2;
@@ -739,10 +798,10 @@
     const ltft = latestValues["07"];
     const rpm = latestValues["0C"];
 
-    if (cool !== undefined && cool >= maxCool) warnings.push(`Перегрев ОЖ: ${cool}°C!`);
-    if (volt !== undefined && volt > 5 && volt <= minVolt) warnings.push(`Просадка напряжения: ${volt} В!`);
-    if (stft !== undefined && Math.abs(stft) >= maxTrim) warnings.push(`Кратк. коррекция STFT: ${stft}%!`);
-    if (ltft !== undefined && Math.abs(ltft) >= maxTrim) warnings.push(`Долг. коррекция LTFT: ${ltft}%!`);
+    if (cool !== undefined && cool >= maxCool) warnings.push(`Перегрев двигателя: ${cool}°C!`);
+    if (volt !== undefined && volt > 5 && volt <= minVolt) warnings.push(`Низкий заряд АКБ: ${volt} В!`);
+    if (stft !== undefined && Math.abs(stft) >= maxTrim) warnings.push(`Сильная коррекция смеси STFT: ${stft}%!`);
+    if (ltft !== undefined && Math.abs(ltft) >= maxTrim) warnings.push(`Сильная коррекция смеси LTFT: ${ltft}%!`);
     if (rpm !== undefined && rpm >= maxRpm) warnings.push(`Высокие обороты: ${rpm}!`);
 
     const banner = $("alertBanner");
@@ -759,7 +818,37 @@
     }
   }
 
-  // --- MISFIRE & MIXTURE MONITOR ---
+  // --- GAUGES UPDATE (CAR SCANNER ARCS) ---
+  function setArc(id, value, min, max) {
+    const el = $(id);
+    if (!el) return;
+    const clamped = Math.max(min, Math.min(max, value));
+    const ratio = (clamped - min) / (max - min);
+    const offset = 201 * (1 - ratio);
+    el.style.strokeDashoffset = offset.toFixed(1);
+  }
+
+  function updateGauges(rpm, speed, coolant, boost, volt) {
+    $("gRpm").textContent = rpm;
+    setArc("arcRpm", rpm, 0, 7000);
+
+    $("gSpeed").textContent = speed;
+    setArc("arcSpeed", speed, 0, 220);
+
+    if (coolant !== undefined) {
+      $("gCoolant").textContent = coolant;
+      setArc("arcCoolant", coolant, 20, 120);
+    }
+
+    $("gBoost").textContent = boost.toFixed(2);
+    setArc("arcBoost", boost, -0.8, 1.5);
+
+    if (volt !== undefined) {
+      $("gVolt").textContent = volt + " В";
+    }
+  }
+
+  // --- MISFIRE & MIXTURE DASHBOARD ---
   function updateMisfireDashboard() {
     const rpm = latestValues["0C"];
     const volt = latestValues["42"];
@@ -774,11 +863,11 @@
     if (volt !== undefined) $("mfVolt").textContent = volt + " В";
     if (stft !== undefined) {
       $("mfStft").textContent = stft + "%";
-      $("mfCardStft").className = "metric " + (Math.abs(stft) > 10 ? "bad" : Math.abs(stft) > 6 ? "warn" : "");
+      $("mfCardStft").className = "cs-sensor-row " + (Math.abs(stft) > 10 ? "bad" : Math.abs(stft) > 6 ? "warn" : "");
     }
     if (ltft !== undefined) {
       $("mfLtft").textContent = ltft + "%";
-      $("mfCardLtft").className = "metric " + (Math.abs(ltft) > 10 ? "bad" : Math.abs(ltft) > 6 ? "warn" : "");
+      $("mfCardLtft").className = "cs-sensor-row " + (Math.abs(ltft) > 10 ? "bad" : Math.abs(ltft) > 6 ? "warn" : "");
     }
     if (map !== undefined) $("mfMap").textContent = map + " кПа";
     if (maf !== undefined) $("mfMaf").textContent = maf + " г/с";
@@ -789,20 +878,20 @@
     if (ltft !== undefined || stft !== undefined) {
       const sumTrim = (Number(stft) || 0) + (Number(ltft) || 0);
       if (sumTrim > 12) {
-        vBox.className = "verdict-box warn";
-        vBox.textContent = `Бедная смесь (суммарная коррекция +${sumTrim.toFixed(1)}%). Возможен подсос воздуха во впуске, падение давления топлива или подзабитые форсунки.`;
+        vBox.className = "cs-verdict warn mt";
+        vBox.textContent = `Смесь бедная (коррекция +${sumTrim.toFixed(1)}%). Чаще всего это подсос воздуха во впускном тракте, слабое давление бензонасоса или забитые форсунки.`;
       } else if (sumTrim < -12) {
-        vBox.className = "verdict-box warn";
-        vBox.textContent = `Богатая смесь (суммарная коррекция ${sumTrim.toFixed(1)}%). Проверьте ДМРВ/ДАД, форсунки, регулятор давления и датчик кислорода B1S1.`;
+        vBox.className = "cs-verdict warn mt";
+        vBox.textContent = `Смесь богатая (коррекция ${sumTrim.toFixed(1)}%). Проверьте датчик расхода воздуха (ДМРВ), герметичность форсунок или первый датчик кислорода.`;
       } else {
-        vBox.className = "verdict-box ok";
-        vBox.textContent = `Топливная смесь в норме (суммарная коррекция ${sumTrim.toFixed(1)}%).`;
+        vBox.className = "cs-verdict ok mt";
+        vBox.textContent = `Топливная смесь в норме (суммарная коррекция ${sumTrim.toFixed(1)}%). Подсоса воздуха и перелива не видно.`;
       }
     }
   }
 
   $("refreshCylBtn").addEventListener("click", async () => {
-    if (!connected) return alert("Сначала подключитесь к сканеру");
+    if (!connected) return alert("Сначала нажмите «Подключить»");
     const tids = ["A2", "A3", "A4", "A5"];
     for (let i = 0; i < 4; i++) {
       try {
@@ -816,32 +905,31 @@
     }
   });
 
-  // --- LIVE POLLING ---
+  // --- POLLING ---
   async function pollOnce() {
     if (!connected) return;
     const now = performance.now();
     const dtSec = lastPollTime ? (now - lastPollTime) / 1000 : 0.5;
     lastPollTime = now;
 
-    const grp = $("pidGroupSelect").value;
-    const mandatory = ["0C", "0D", "05", "06", "07", "0B", "33", "10", "42", "44", "14", "15"];
-    const activePids = PIDS.filter((p) =>
-      grp === "all" || p.group === grp || mandatory.includes(p.pid)
-    );
+    const onSensorsScreen = $("screen-sensors").classList.contains("active");
+    const corePids = ["0C", "0D", "05", "06", "07", "0B", "33", "10", "42", "44", "14", "15"];
+    const targetPids = onSensorsScreen
+      ? PIDS.filter((p) => activeSensorGroup === "all" || p.group === activeSensorGroup || corePids.includes(p.pid))
+      : PIDS.filter((p) => corePids.includes(p.pid));
 
-    for (const p of activePids) {
+    for (const p of targetPids) {
       try {
         const bytes = parsePidBytes(await sendObd("01" + p.pid, 600, 0), p.pid);
         if (bytes && bytes.length >= 1) {
           const val = p.fn(bytes);
           latestValues[p.pid] = Number(val);
           const el = $("val_pid_" + p.pid);
-          if (el) el.textContent = val;
+          if (el) el.innerHTML = `${val} <small style="font-size:11px;color:#90a4ae;">${p.unit}</small>`;
         }
       } catch (_) {}
     }
 
-    // Custom PIDs
     for (const cp of customPids) {
       try {
         const raw = await sendObd(cp.cmd, 650, 0);
@@ -853,25 +941,24 @@
           const fn = new Function("A", "B", "C", "D", `return (${cp.formula});`);
           const res = fn(A, B, C, D);
           const el = document.getElementById("cp_val_" + cp.id);
-          if (el) el.textContent = Number.isFinite(res) ? Number(res).toFixed(1) : res;
+          if (el) el.textContent = (Number.isFinite(res) ? Number(res).toFixed(1) : res) + " " + cp.unit;
         }
       } catch (_) {}
     }
 
-    // Calculated metrics
     const mapKpa = latestValues["0B"] || 0;
     const baroKpa = latestValues["33"] || 100;
-    $("cBoost").textContent = ((mapKpa - baroKpa) / 100).toFixed(2);
+    const boostBar = (mapKpa - baroKpa) / 100;
 
     const lambda = latestValues["44"] || 1.0;
-    $("cAfr").textContent = (lambda * 14.7).toFixed(1);
+    $("cAfr").textContent = (lambda * 14.7).toFixed(1) + " : 1";
 
     const maf = latestValues["10"] || 0;
     const fuelLh = maf > 0 ? (maf * 3600) / (14.7 * 745) : 0;
-    $("cFuelH").textContent = fuelLh.toFixed(2);
+    $("cFuelH").textContent = fuelLh.toFixed(1) + " л/ч";
 
     const speed = latestValues["0D"] || 0;
-    $("cFuel100").textContent = speed > 4 ? ((fuelLh / speed) * 100).toFixed(1) : "—";
+    $("cFuel100").textContent = speed > 4 ? ((fuelLh / speed) * 100).toFixed(1) + " л" : "—";
 
     if (speed > 0 && dtSec > 0 && dtSec < 5) {
       tripDistKm += (speed * dtSec) / 3600;
@@ -882,6 +969,7 @@
     }
 
     const rpm = latestValues["0C"] || 0;
+    updateGauges(rpm, speed, latestValues["05"], boostBar, latestValues["42"]);
     pushChart(rpm);
     updateAccel(speed);
     updateMisfireDashboard();
@@ -902,11 +990,11 @@
   }
 
   function startPolling() {
-    if (!connected) return alert("Сначала подключитесь к сканеру");
+    if (!connected) return alert("Сначала нажмите «Подключить»");
     if (pollTimer) return;
     lastPollTime = performance.now();
-    ["pollToggleBtn", "misfirePollBtn"].forEach((id) => {
-      $(id).textContent = "Стоп";
+    ["dashPollBtn", "sensorsPollBtn", "misfirePollBtn"].forEach((id) => {
+      $(id).textContent = "Пауза";
       $(id).classList.replace("primary", "danger");
     });
     pollTimer = setInterval(pollOnce, 450);
@@ -917,14 +1005,15 @@
       clearInterval(pollTimer);
       pollTimer = null;
     }
-    ["pollToggleBtn", "misfirePollBtn"].forEach((id) => {
+    ["dashPollBtn", "sensorsPollBtn", "misfirePollBtn"].forEach((id) => {
       $(id).textContent = "Старт";
       $(id).classList.replace("danger", "primary");
     });
   }
 
-  $("pollToggleBtn").addEventListener("click", () => pollTimer ? stopPolling() : startPolling());
-  $("misfirePollBtn").addEventListener("click", () => pollTimer ? stopPolling() : startPolling());
+  ["dashPollBtn", "sensorsPollBtn", "misfirePollBtn"].forEach((id) => {
+    $(id).addEventListener("click", () => pollTimer ? stopPolling() : startPolling());
+  });
 
   function pushChart(rpm) {
     rpmHistory.push(rpm);
@@ -932,10 +1021,10 @@
     const canvas = $("rpmChart");
     const ctx = canvas.getContext("2d");
     const w = canvas.width = canvas.clientWidth || 320;
-    const h = canvas.height = 120;
+    const h = canvas.height = 125;
     ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#2196f3";
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
     rpmHistory.forEach((val, idx) => {
       const x = (idx / 49) * w;
@@ -950,7 +1039,7 @@
   function renderCustomPids() {
     const box = $("customPidList");
     box.innerHTML = customPids.map((cp) =>
-      `<div class="kv"><span>${cp.name} (${cp.cmd})</span><strong id="cp_val_${cp.id}">— ${cp.unit}</strong></div>`
+      `<div class="cs-sensor-row"><div><div class="cs-s-name">${cp.name}</div><div class="cs-s-sub">${cp.cmd}</div></div><div class="cs-s-val" id="cp_val_${cp.id}">— ${cp.unit}</div></div>`
     ).join("");
   }
 
@@ -970,7 +1059,7 @@
 
   // --- DTC & FREEZE FRAME ---
   $("readDtcBtn").addEventListener("click", async () => {
-    if (!connected) return alert("Сначала подключитесь к сканеру");
+    if (!connected) return alert("Сначала нажмите «Подключить»");
     try {
       const stored = parseDtcList(await sendObd("03", 2500), 0x43);
       const pending = parseDtcList(await sendObd("07", 2500), 0x47);
@@ -979,46 +1068,46 @@
       list.innerHTML = "";
       const total = stored.length + pending.length + permanent.length;
       $("dtcSummary").textContent = total
-        ? `Найдено ошибок: ${total} (Сохранённых: ${stored.length}, Ожидаемых: ${pending.length}, Нестираемых 0A: ${permanent.length})`
-        : "Ошибок в режимах 03, 07 и 0A не обнаружено.";
+        ? `Найдено ошибок: ${total} (Активных: ${stored.length}, Ожидаемых: ${pending.length}, Нестираемых: ${permanent.length})`
+        : "Ошибок в памяти ЭБУ не обнаружено — всё чисто!";
 
-      stored.forEach((c) => renderDtc(c, "Сохранённая (Mode 03)", ""));
-      pending.forEach((c) => renderDtc(c, "Ожидаемая (Mode 07)", "pending"));
-      permanent.forEach((c) => renderDtc(c, "Нестираемая (Mode 0A)", "permanent"));
+      stored.forEach((c) => renderDtc(c, "Активная ошибка (Mode 03)", ""));
+      pending.forEach((c) => renderDtc(c, "Ожидаемая ошибка (Mode 07)", "pending"));
+      permanent.forEach((c) => renderDtc(c, "Нестираемая ошибка (Mode 0A)", "permanent"));
     } catch (e) {
-      alert("Ошибка чтения DTC: " + e.message);
+      alert("Ошибка чтения: " + e.message);
     }
   });
 
   function renderDtc(code, status, cls) {
     const div = document.createElement("div");
     div.className = "dtc-item " + cls;
-    const desc = DTC_DB[code] || "Специфический код производителя (проверьте по базе марки)";
+    const desc = DTC_DB[code] || "Заводской код производителя";
     div.innerHTML = `<div class="dtc-code">${code} • ${status}</div><div class="dtc-desc">${desc}</div>`;
     $("dtcList").appendChild(div);
   }
 
   $("clearDtcBtn").addEventListener("click", async () => {
-    if (!connected) return alert("Сначала подключитесь к сканеру");
-    if (!confirm("Сбросить ошибки и погасить Check Engine (Mode 04)?")) return;
+    if (!connected) return alert("Сначала нажмите «Подключить»");
+    if (!confirm("Сбросить ошибки и погасить лампу Check Engine?")) return;
     try {
       await sendObd("04", 2500);
       $("dtcList").innerHTML = "";
-      $("dtcSummary").textContent = "Команда сброса (Mode 04) выполнена.";
+      $("dtcSummary").textContent = "Ошибки сброшены, Check Engine погашен.";
     } catch (e) {
       alert("Ошибка сброса: " + e.message);
     }
   });
 
   $("readFreezeBtn").addEventListener("click", async () => {
-    if (!connected) return alert("Сначала подключитесь к сканеру");
+    if (!connected) return alert("Сначала нажмите «Подключить»");
     try {
       const bRpm = parsePidBytes(await sendObd("020C00", 1500), "0C", 0x42);
       const bCool = parsePidBytes(await sendObd("020500", 1500), "05", 0x42);
       const bSpd = parsePidBytes(await sendObd("020D00", 1500), "0D", 0x42);
       const bLoad = parsePidBytes(await sendObd("020400", 1500), "04", 0x42);
       if (!bRpm && !bCool && !bSpd) {
-        $("freezeBox").innerHTML = "Стоп-кадр в памяти ЭБУ отсутствует.";
+        $("freezeBox").innerHTML = "<div class='cs-hint-text'>Стоп-кадр пуст (ошибок не фиксировалось).</div>";
         return;
       }
       const rpm = bRpm && bRpm.length >= 3 ? Math.round((bRpm[1]*256 + bRpm[2])/4) : "—";
@@ -1026,19 +1115,19 @@
       const spd = bSpd && bSpd.length >= 2 ? bSpd[1] + " км/ч" : "—";
       const load = bLoad && bLoad.length >= 2 ? Math.round(bLoad[1]*100/255) + " %" : "—";
       $("freezeBox").innerHTML = `
-        <div class="kv"><span>Обороты в момент сбоя:</span><strong>${rpm} об/мин</strong></div>
-        <div class="kv"><span>Скорость в момент сбоя:</span><strong>${spd}</strong></div>
-        <div class="kv"><span>Температура ОЖ:</span><strong>${cool}</strong></div>
-        <div class="kv"><span>Нагрузка на двигатель:</span><strong>${load}</strong></div>
+        <div class="cs-kv"><span>Обороты при сбое:</span><strong>${rpm} об/мин</strong></div>
+        <div class="cs-kv"><span>Скорость авто:</span><strong>${spd}</strong></div>
+        <div class="cs-kv"><span>Температура ОЖ:</span><strong>${cool}</strong></div>
+        <div class="cs-kv"><span>Нагрузка на мотор:</span><strong>${load}</strong></div>
       `;
     } catch (e) {
       alert("Ошибка чтения стоп-кадра: " + e.message);
     }
   });
 
-  // --- PRE-PURCHASE VERDICT & SNAPSHOT COMPARE ---
+  // --- PRE-PURCHASE CHECKLIST ---
   $("runInspectBtn").addEventListener("click", async () => {
-    if (!connected) return alert("Сначала подключитесь к сканеру");
+    if (!connected) return alert("Сначала нажмите «Подключить»");
     try {
       const b01 = parsePidBytes(await sendObd("0101", 2000), "01");
       const milOn = b01 ? (b01[0] & 0x80) !== 0 : false;
@@ -1059,45 +1148,44 @@
       const ltft = bLtft ? ((bLtft[0] - 128) * 100 / 128) : 0;
 
       const redFlags = [];
-      if (milOn || stored.length) redFlags.push(`Горит Check Engine / есть сохранённые ошибки (${stored.join(", ") || dtcCnt})`);
-      if (permDtcs.length) redFlags.push(`Нестираемые ошибки в памяти 0A: ${permDtcs.join(", ")}`);
+      if (milOn || stored.length) redFlags.push(`Горит Check Engine / есть активные ошибки (${stored.join(", ") || dtcCnt})`);
+      if (permDtcs.length) redFlags.push(`В памяти висят нестираемые ошибки: ${permDtcs.join(", ")}`);
       if ((kmClear !== null && kmClear < 100) || (warmups !== null && warmups < 5)) {
-        redFlags.push(`Ошибки сбрасывали совсем недавно (${kmClear ?? "?"} км / ${warmups ?? "?"} прогревов назад)!`);
+        redFlags.push(`Ошибки сбрасывали прямо перед продажей (${kmClear ?? "?"} км / ${warmups ?? "?"} прогревов назад)!`);
       }
-      if (incompleteMonitors) redFlags.push("Не завершены мониторы экологии I/M (вероятно, скидывали клемму АКБ)");
-      if (pending.length) redFlags.push(`Есть скрытые ожидаемые ошибки (Pending): ${pending.join(", ")}`);
-      if (Math.abs(ltft) > 8) redFlags.push(`Отклонение долгосрочной коррекции смеси LTFT: ${ltft.toFixed(1)}%`);
+      if (incompleteMonitors) redFlags.push("Не завершены тесты экологии (вероятно, недавно снимали клемму АКБ)");
+      if (pending.length) redFlags.push(`Есть скрытые ожидаемые ошибки: ${pending.join(", ")}`);
+      if (Math.abs(ltft) > 8) redFlags.push(`Отклонение топливной коррекции LTFT: ${ltft.toFixed(1)}%`);
 
       const vBox = $("inspectVerdict");
       vBox.classList.remove("hidden");
       if (redFlags.length === 0) {
-        vBox.className = "verdict-box ok mt";
-        vBox.innerHTML = "<strong>ВЕРДИКТ: ОТЛИЧНО.</strong> Признаков недавнего сброса ошибок перед продажей не выявлено, мониторы готовы, коррекции смеси в норме.";
+        vBox.className = "cs-verdict ok mt";
+        vBox.innerHTML = "<strong>ВЕРДИКТ: ВСЁ ЧИСТО.</strong> Следов сброса ошибок перед продажей нет, мониторы готовы, коррекции топлива в норме.";
       } else if (redFlags.length <= 2 && !milOn && !permDtcs.length) {
-        vBox.className = "verdict-box warn mt";
-        vBox.innerHTML = "<strong>ВЕРДИКТ: ЕСТЬ НЮАНСЫ.</strong><br>• " + redFlags.join("<br>• ");
+        vBox.className = "cs-verdict warn mt";
+        vBox.innerHTML = "<strong>ВЕРДИКТ: ЕСТЬ ЗАМЕЧАНИЯ.</strong><br>• " + redFlags.join("<br>• ");
       } else {
-        vBox.className = "verdict-box bad mt";
-        vBox.innerHTML = "<strong>ВЕРДИКТ: ВНИМАНИЕ! ОБНАРУЖЕНЫ ПРОБЛЕМЫ / СБРОС ПЕРЕД ПРОДАЖЕЙ:</strong><br>• " + redFlags.join("<br>• ");
+        vBox.className = "cs-verdict bad mt";
+        vBox.innerHTML = "<strong>ВЕРДИКТ: ВНИМАНИЕ! ОБНАРУЖЕНЫ ПРОБЛЕМЫ ИЛИ СБРОС ОШИБОК:</strong><br>• " + redFlags.join("<br>• ");
       }
 
       $("inspectResult").innerHTML = `
-        <div class="kv"><span>Check Engine (MIL):</span><span class="${milOn ? "badge-bad" : "badge-ok"}">${milOn ? `ГОРИТ (${dtcCnt})` : "Погашена"}</span></div>
-        <div class="kv"><span>Пробег после сброса:</span><strong>${kmClear !== null ? kmClear + " км" : "Н/Д"}</strong></div>
-        <div class="kv"><span>Прогревов после сброса:</span><strong>${warmups !== null ? warmups : "Н/Д"}</strong></div>
-        <div class="kv"><span>Мониторы I/M:</span><span class="${incompleteMonitors ? "badge-warn" : "badge-ok"}">${incompleteMonitors ? "Не готовы" : "Готовы"}</span></div>
-        <div class="kv"><span>Нестираемые коды (0A):</span><span class="${permDtcs.length ? "badge-bad" : "badge-ok"}">${permDtcs.length ? permDtcs.join(", ") : "Нет"}</span></div>
-        <div class="kv"><span>Коррекция LTFT:</span><span class="${Math.abs(ltft) <= 8 ? "badge-ok" : "badge-warn"}">${ltft.toFixed(1)}%</span></div>
+        <div class="cs-kv"><span>Лампа Check Engine:</span><span class="${milOn ? "badge-bad" : "badge-ok"}">${milOn ? `ГОРИТ (${dtcCnt})` : "Погашена"}</span></div>
+        <div class="cs-kv"><span>Пробег после сброса ошибок:</span><strong>${kmClear !== null ? kmClear + " км" : "Н/Д"}</strong></div>
+        <div class="cs-kv"><span>Прогревов после сброса:</span><strong>${warmups !== null ? warmups : "Н/Д"}</strong></div>
+        <div class="cs-kv"><span>Готовность систем (I/M):</span><span class="${incompleteMonitors ? "badge-warn" : "badge-ok"}">${incompleteMonitors ? "Не завершены" : "Готовы"}</span></div>
+        <div class="cs-kv"><span>Нестираемые коды (0A):</span><span class="${permDtcs.length ? "badge-bad" : "badge-ok"}">${permDtcs.length ? permDtcs.join(", ") : "Нет"}</span></div>
+        <div class="cs-kv"><span>Долгая коррекция смеси (LTFT):</span><span class="${Math.abs(ltft) <= 8 ? "badge-ok" : "badge-warn"}">${ltft.toFixed(1)}%</span></div>
       `;
 
       lastInspectionReport = [
-        "ОТЧЁТ ОСМОТРА АВТО ПЕРЕД ПОКУПКОЙ (AutoPulse OBD2)",
+        "ОТЧЁТ ОСМОТРА АВТОМОБИЛЯ (Car Scanner ELM OBD2)",
         `Дата: ${new Date().toLocaleString("ru-RU")}`,
         `Авто: ${$("makeVal").textContent} — ${$("modelVal").textContent}`,
         `VIN: ${$("vinVal").textContent}`,
-        `Калибровка / CVN: ${$("calidVal").textContent}`,
-        `MIL: ${milOn ? "ГОРИТ" : "Погашена"} | Пробег после сброса: ${kmClear ?? "Н/Д"} км | Прогревов: ${warmups ?? "Н/Д"}`,
-        `Ошибки 03: ${stored.join(", ") || "нет"} | Pending 07: ${pending.join(", ") || "нет"} | Permanent 0A: ${permDtcs.join(", ") || "нет"}`,
+        `Check Engine: ${milOn ? "ГОРИТ" : "Погашена"} | Пробег после сброса: ${kmClear ?? "Н/Д"} км | Прогревов: ${warmups ?? "Н/Д"}`,
+        `Ошибки: ${stored.join(", ") || "нет"} | Ожидаемые: ${pending.join(", ") || "нет"} | Нестираемые: ${permDtcs.join(", ") || "нет"}`,
         `LTFT: ${ltft.toFixed(1)}%`,
         redFlags.length ? "Замечания:
 - " + redFlags.join("
@@ -1113,15 +1201,16 @@
     if (!lastInspectionReport) return;
     if (hasNative) {
       const res = JSON.parse(window.AndroidObd.saveExportFile(`inspection_${Date.now()}.txt`, "text/plain", lastInspectionReport));
-      if (res.ok) alert("Отчёт осмотра сохранён: " + res.path);
+      if (res.ok) alert("Отчёт сохранён: " + res.path);
       else alert("Ошибка сохранения: " + res.error);
     } else {
       alert(lastInspectionReport);
     }
   });
 
+  // --- BEFORE / AFTER SNAPSHOTS ---
   async function captureSnapshot(label) {
-    if (!connected) return alert("Сначала подключитесь к сканеру");
+    if (!connected) return alert("Сначала нажмите «Подключить»");
     const bRpm = parsePidBytes(await sendObd("010C", 1000), "0C");
     const bStft = parsePidBytes(await sendObd("0106", 1000), "06");
     const bLtft = parsePidBytes(await sendObd("0107", 1000), "07");
@@ -1142,43 +1231,32 @@
     const box = $("compareBox");
     if (!snapBefore && !snapAfter) return;
     if (snapBefore && !snapAfter) {
-      box.innerHTML = `Снимок «ДО» (${snapBefore.time}): RPM ${snapBefore.rpm}, STFT ${snapBefore.stft}%, LTFT ${snapBefore.ltft}%, MAP ${snapBefore.map} кПа, ошибки: ${snapBefore.dtcs.join(", ") || "нет"}. Теперь нажмите «Снимок ПОСЛЕ».`;
+      box.innerHTML = `Снимок «ДО» (${snapBefore.time}) записан: ХХ ${snapBefore.rpm} об/мин, STFT ${snapBefore.stft}%, LTFT ${snapBefore.ltft}%, MAP ${snapBefore.map} кПа. Теперь нажмите «Записать ПОСЛЕ».`;
       return;
     }
     if (!snapBefore && snapAfter) {
-      box.innerHTML = `Снимок «ПОСЛЕ» (${snapAfter.time}) сохранён. Сделайте также «Снимок ДО».`;
+      box.innerHTML = `Снимок «ПОСЛЕ» (${snapAfter.time}) записан. Сделайте также «Записать ДО».`;
       return;
     }
     const dLtft = (snapAfter.ltft - snapBefore.ltft).toFixed(1);
     const dStft = (snapAfter.stft - snapBefore.stft).toFixed(1);
     box.innerHTML = `
-      <div class="kv"><span>Обороты (До → После):</span><strong>${snapBefore.rpm} → ${snapAfter.rpm} об/мин</strong></div>
-      <div class="kv"><span>STFT (До → После):</span><strong>${snapBefore.stft}% → ${snapAfter.stft}% (${dStft >= 0 ? "+"+dStft : dStft}%)</strong></div>
-      <div class="kv"><span>LTFT (До → После):</span><strong>${snapBefore.ltft}% → ${snapAfter.ltft}% (${dLtft >= 0 ? "+"+dLtft : dLtft}%)</strong></div>
-      <div class="kv"><span>MAP впуск (До → После):</span><strong>${snapBefore.map} → ${snapAfter.map} кПа</strong></div>
-      <div class="kv"><span>Ошибки (До → После):</span><strong>${snapBefore.dtcs.join(", ") || "нет"} → ${snapAfter.dtcs.join(", ") || "нет"}</strong></div>
+      <div class="cs-kv"><span>Обороты (До → После):</span><strong>${snapBefore.rpm} → ${snapAfter.rpm} об/мин</strong></div>
+      <div class="cs-kv"><span>Быстрая коррекция STFT:</span><strong>${snapBefore.stft}% → ${snapAfter.stft}% (${dStft >= 0 ? "+"+dStft : dStft}%)</strong></div>
+      <div class="cs-kv"><span>Долгая коррекция LTFT:</span><strong>${snapBefore.ltft}% → ${snapAfter.ltft}% (${dLtft >= 0 ? "+"+dLtft : dLtft}%)</strong></div>
+      <div class="cs-kv"><span>Давление впуска MAP:</span><strong>${snapBefore.map} → ${snapAfter.map} кПа</strong></div>
+      <div class="cs-kv"><span>Ошибки (До → После):</span><strong>${snapBefore.dtcs.join(", ") || "нет"} → ${snapAfter.dtcs.join(", ") || "нет"}</strong></div>
     `;
   }
 
   $("snapBeforeBtn").addEventListener("click", async () => {
-    try {
-      snapBefore = await captureSnapshot("ДО");
-      renderCompare();
-    } catch (e) {
-      alert(e.message);
-    }
+    try { snapBefore = await captureSnapshot("ДО"); renderCompare(); } catch (e) { alert(e.message); }
   });
-
   $("snapAfterBtn").addEventListener("click", async () => {
-    try {
-      snapAfter = await captureSnapshot("ПОСЛЕ");
-      renderCompare();
-    } catch (e) {
-      alert(e.message);
-    }
+    try { snapAfter = await captureSnapshot("ПОСЛЕ"); renderCompare(); } catch (e) { alert(e.message); }
   });
 
-  // --- ACCEL 0-60 / 0-100 / 60-100 / 402M & POWER ---
+  // --- ACCEL 0-60 / 0-100 / 60-100 / 402M ---
   function updateAccel(speed) {
     $("accelSpeed").textContent = `${speed} км/ч`;
     const now = performance.now();
@@ -1216,11 +1294,9 @@
         const vMs = 100 / 3.6;
         const avgPowerW = (0.5 * mass * vMs * vMs) / t100;
         const hp = Math.round((avgPowerW / 735.5) * 1.18);
-        $("accelPower").textContent = `Расчётная мощность на маховике: ~${hp} л.с.`;
+        $("accelPower").textContent = `Расчётная мощность: ~${hp} л.с.`;
       }
-      if (t402 === null && distRunMeters >= 402) {
-        t402 = elapsedSec;
-      }
+      if (t402 === null && distRunMeters >= 402) t402 = elapsedSec;
 
       $("accelSplits").textContent =
         `0–60: ${t60 ? t60.toFixed(2)+"с" : "—"} • ` +
@@ -1239,7 +1315,7 @@
   }
 
   $("accelArmBtn").addEventListener("click", () => {
-    if (!connected) return alert("Сначала подключитесь к сканеру");
+    if (!connected) return alert("Сначала нажмите «Подключить»");
     t60 = t100 = t60_100 = t402 = start60_100Ms = null;
     distRunMeters = 0;
     accelState = "armed";
@@ -1253,17 +1329,17 @@
     t60 = t100 = t60_100 = t402 = start60_100Ms = null;
     $("accelTimer").textContent = "0.00 с";
     $("accelSplits").textContent = "0–60: — • 0–100: — • 60–100: — • 402м: —";
-    $("accelStatus").textContent = "Ожидание запуска";
+    $("accelStatus").textContent = "Нажмите «Готов к старту» и начинайте разгон";
   });
 
-  // --- CSV EXPORT & SHARE ---
+  // --- CSV & SHARE ---
   $("exportCsvBtn").addEventListener("click", () => {
-    if (!telemetryLog.length) return alert("Сначала запустите опрос датчиков, чтобы записать лог");
+    if (!telemetryLog.length) return alert("Сначала подключитесь к авто, чтобы записались данные");
     const header = "time,rpm,speed_kmh,coolant_c,map_kpa,maf_gs,stft_pct,ltft_pct,fuel_lh\n";
     const rows = telemetryLog.map((r) =>
       `${r.time},${r.rpm},${r.speed},${r.coolant},${r.map},${r.maf},${r.stft},${r.ltft},${r.fuelLh}`
     ).join("\n");
-    const fname = `autopulse_${Date.now()}.csv`;
+    const fname = `carscanner_${Date.now()}.csv`;
     if (hasNative) {
       const res = JSON.parse(window.AndroidObd.saveExportFile(fname, "text/csv", header + rows));
       if (res.ok) alert("CSV сохранён: " + res.path);
@@ -1275,23 +1351,18 @@
 
   $("shareReportBtn").addEventListener("click", () => {
     const report = [
-      "Отчёт диагностики AutoPulse OBD2 Ultimate",
+      "Отчёт диагностики Car Scanner ELM OBD2",
       `Авто: ${$("makeVal").textContent} — ${$("modelVal").textContent}`,
       `VIN: ${$("vinVal").textContent}`,
-      `Протокол: ${$("protoVal").textContent}`,
-      `Калибровка / CVN: ${$("calidVal").textContent}`,
       `Ошибки: ${$("dtcSummary").textContent}`,
       `Поездка: ${$("tripDistVal").textContent}, расход ${$("tripAvgVal").textContent}`
     ].join("\n");
-    if (hasNative) {
-      window.AndroidObd.shareText("Отчёт диагностики AutoPulse OBD2", report);
-    } else {
-      alert(report);
-    }
+    if (hasNative) window.AndroidObd.shareText("Отчёт диагностики OBD2", report);
+    else alert(report);
   });
 
   // Init
-  buildLiveGrid();
+  buildSensorList();
   renderDictionary();
   renderGarage();
   renderCustomPids();
